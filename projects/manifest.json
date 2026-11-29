@@ -825,6 +825,13 @@
       "kind": "seed",
       "note": "Side A, side B — the needle hears them the same. Something else doesn't.",
       "path": "projects/2026-11-28-deadwax/index.html"
+    },
+    {
+      "date": "2026-11-29",
+      "title": "In Loving Memory of,",
+      "kind": "question",
+      "note": "Type the name. We'll compose the rest.",
+      "path": "projects/2026-11-29-in-loving-memory-of/index.html"
     }
   ]
 }

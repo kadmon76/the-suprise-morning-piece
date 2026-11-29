@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>In Loving Memory of,</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3e7d1;
+    --paper-dark:#ead9b4;
+    --paper-deep:#e0cda0;
+    --ink:#2b231a;
+    --ink-soft:#80604a;
+    --rule:rgba(43,35,26,0.14);
+    --gold:#c68a3a;
+    --flame:#e9a556;
+    --ice:#6da4b6;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--paper); color:var(--ink); font-family:'Lora',Georgia,serif; -webkit-tap-highlight-color:transparent; }
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 8%, rgba(233,165,86,0.10) 0%, transparent 70%),
+      radial-gradient(ellipse at 90% 60%, rgba(201,169,110,0.06) 0%, transparent 60%),
+      var(--paper);
+    padding:14px 14px 56px;
+    overflow-x:hidden;
+  }
+  .back{
+    position:fixed; top:11px; left:14px;
+    font-family:'Lora',serif; font-size:11px; color:var(--ink-soft);
+    text-decoration:none; opacity:0.75; z-index:50;
+    letter-spacing:0.04em;
+  }
+  .sheet-toggle{
+    position:fixed; top:9px; right:12px;
+    background:none; border:1px solid var(--ink-soft); color:var(--ink-soft);
+    width:26px; height:26px; border-radius:3px;
+    font-size:14px; line-height:1; cursor:pointer; z-index:50; opacity:0.75;
+    font-family:'JetBrains Mono',monospace;
+    padding:0;
+  }
+
+  header{
+    text-align:center;
+    padding:46px 8px 14px;
+  }
+  .candle-wrap{ display:flex; justify-content:center; margin-bottom:14px; }
+  .candle{ width:44px; height:72px; overflow:visible; }
+  .flame-group{
+    transform-origin:21px 22px;
+    animation:flicker 3.6s ease-in-out infinite;
+  }
+  .glow{
+    animation:glow 3.6s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{ transform:scaleY(1) scaleX(1) rotate(-0.4deg); }
+    22%{ transform:scaleY(1.05) scaleX(0.96) rotate(0.7deg); }
+    44%{ transform:scaleY(0.97) scaleX(1.03) rotate(-0.5deg); }
+    66%{ transform:scaleY(1.02) scaleX(0.98) rotate(0.3deg); }
+    82%{ transform:scaleY(0.99) scaleX(1.01) rotate(-0.2deg); }
+  }
+  @keyframes glow{
+    0%,100%{ opacity:0.55; }
+    30%{ opacity:0.72; }
+    60%{ opacity:0.48; }
+    82%{ opacity:0.65; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .flame-group, .glow{ animation:none; }
+  }
+
+  h1{
+    font-family:'Cormorant Garamond','Times New Roman',serif;
+    font-weight:500;
+    font-size:30px;
+    line-height:1.15;
+    letter-spacing:0.01em;
+    margin:0 0 8px;
+    color:var(--ink);
+  }
+  h1 .comma{ font-style:italic; color:var(--gold); }
+  .byline{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:13px;
+    color:var(--ink-soft);
+    letter-spacing:0.08em;
+  }
+  .byline::before,.byline::after{
+    content:' · ';
+    color:var(--ink-soft);
+    opacity:0.6;
+  }
+  .est{
+    font-family:'Cormorant Garamond',serif;
+    font-size:10px;
+    color:var(--ink-soft);
+    letter-spacing:0.28em;
+    margin-top:4px;
+    text-transform:uppercase;
+    opacity:0.7;
+  }
+
+  .compose{
+    margin:26px 2px 20px;
+    padding:20px 16px 18px;
+    background:var(--paper-dark);
+    border:1px solid var(--rule);
+    border-radius:2px;
+    position:relative;
+  }
+  label{
+    display:block;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    letter-spacing:0.02em;
+  }
+  input[type="text"]{
+    width:100%;
+    padding:10px 4px 10px 2px;
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;
+    font-weight:500;
+    color:var(--ink);
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--ink-soft);
+    outline:none;
+    border-radius:0;
+    -webkit-appearance:none;
+    letter-spacing:0.01em;
+  }
+  input[type="text"]:focus{ border-bottom-color:var(--gold); }
+  input[type="text"]::placeholder{ color:rgba(43,35,26,0.28); font-style:italic; font-weight:400; }
+
+  .compose-btn{
+    display:block;
+    width:100%;
+    margin-top:18px;
+    padding:14px;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-size:14px;
+    letter-spacing:0.28em;
+    border:none;
+    border-radius:2px;
+    cursor:pointer;
+    text-transform:uppercase;
+  }
+  .compose-btn:disabled{ opacity:0.4; cursor:default; }
+
+  .spinner{
+    display:none;
+    text-align:center;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:22px 0 4px;
+    letter-spacing:0.02em;
+  }
+  .spinner.on{ display:block; }
+  .spinner::after{
+    content:'';
+    display:inline-block;
+    width:5px; height:5px;
+    background:var(--gold);
+    border-radius:50%;
+    margin-left:8px;
+    vertical-align:middle;
+    animation:pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:0.25; }
+    50%{ opacity:1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .spinner::after{ animation:none; opacity:0.8; }
+  }
+
+  .memorial{
+    margin:14px 2px 14px;
+    padding:24px 18px 20px;
+    background:var(--paper);
+    border:1px solid var(--rule);
+    border-left:3px solid var(--gold);
+    border-radius:2px;
+    display:none;
+  }
+  .memorial.on{ display:block; }
+  .memorial h2{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:24px;
+    margin:0 0 3px;
+    color:var(--ink);
+    line-height:1.15;
+    word-wrap:break-word;
+  }
+  .memorial .dates{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-bottom:16px;
+    letter-spacing:0.02em;
+  }
+  .memorial .body{
+    font-family:'Lora',serif;
+    font-size:15px;
+    line-height:1.7;
+    color:var(--ink);
+  }
+  .memorial .body p{ margin:0 0 10px; }
+  .memorial .body p:last-child{ margin:0; }
+  .memorial .actions{
+    margin-top:18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  .archive-btn{
+    padding:9px 14px;
+    background:transparent;
+    color:var(--ink);
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-size:12px;
+    letter-spacing:0.22em;
+    border:1px solid var(--ink);
+    border-radius:2px;
+    cursor:pointer;
+    text-transform:uppercase;
+  }
+  .archive-btn.done{
+    opacity:0.45;
+    pointer-events:none;
+    background:rgba(43,35,26,0.04);
+  }
+  .again-btn{
+    padding:9px 10px;
+    background:none;
+    color:var(--ink-soft);
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:13px;
+    border:none;
+    cursor:pointer;
+    letter-spacing:0.02em;
+  }
+
+  .archive-section{
+    margin:40px 2px 20px;
+    padding-top:26px;
+    border-top:1px solid var(--rule);
+  }
+  .archive-title{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    font-size:13px;
+    letter-spacing:0.3em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    text-align:center;
+    margin:0 0 4px;
+  }
+  .archive-sub{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:12px;
+    color:var(--ink-soft);
+    text-align:center;
+    opacity:0.7;
+    margin-bottom:22px;
+  }
+  .archive-list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .archive-item{
+    padding:12px 14px 12px;
+    background:rgba(224,205,160,0.28);
+    border-left:2px solid rgba(43,35,26,0.14);
+    border-radius:2px;
+  }
+  .archive-item.mine{
+    border-left-color:var(--gold);
+    background:rgba(224,205,160,0.5);
+  }
+  .archive-item .n{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:16px;
+    margin:0 0 2px;
+    color:var(--ink);
+    word-wrap:break-word;
+  }
+  .archive-item .d{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+    letter-spacing:0.02em;
+  }
+  .archive-item .b{
+    font-family:'Lora',serif;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .archive-item .ts{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;
+    color:var(--ink-soft);
+    margin-top:8px;
+    opacity:0.55;
+    letter-spacing:0.02em;
+  }
+
+  /* Call sheet */
+  .sheet{
+    position:fixed;
+    top:0; right:0; bottom:0;
+    width:100%;
+    max-width:380px;
+    background:#1f1a14;
+    color:#d6c9a8;
+    padding:44px 18px 24px;
+    overflow-y:auto;
+    transform:translateX(100%);
+    transition:transform 0.24s ease;
+    z-index:100;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    line-height:1.55;
+  }
+  .sheet.on{ transform:translateX(0); }
+  .sheet-close{
+    position:absolute; top:10px; right:12px;
+    background:none; border:none; color:#d6c9a8;
+    font-size:22px; line-height:1; cursor:pointer; padding:4px 10px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .sheet h3{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.28em;
+    color:#d6c9a8;
+    text-transform:uppercase;
+    margin:0 0 4px;
+  }
+  .sheet .sheet-sub{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:12px;
+    color:#9a8d6d;
+    margin-bottom:18px;
+  }
+  .sheet .row{
+    display:flex;
+    justify-content:space-between;
+    padding:5px 0;
+    border-bottom:1px dashed rgba(214,201,168,0.12);
+    gap:12px;
+  }
+  .sheet .row .l{ color:#9a8d6d; flex:1 1 auto; }
+  .sheet .row .r{ text-align:right; color:#d6c9a8; flex:0 0 auto; white-space:nowrap; }
+  .sheet .row .r.wrap{ white-space:normal; max-width:160px; }
+  .sheet .off{
+    margin-top:22px;
+    padding-top:14px;
+    border-top:1px dashed rgba(109,164,182,0.35);
+  }
+  .sheet .off .label{
+    font-size:10px;
+    letter-spacing:0.18em;
+    color:var(--ice);
+    text-transform:uppercase;
+    margin-bottom:10px;
+    opacity:0.95;
+  }
+  .sheet .off .row .r{ color:var(--ice); }
+  .sheet .confession{
+    margin-top:22px;
+    padding:14px 14px;
+    background:rgba(109,164,182,0.08);
+    border-left:2px solid var(--ice);
+    color:var(--ice);
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:15px;
+    line-height:1.5;
+    letter-spacing:0.01em;
+  }
+
+  @media (max-width: 360px){
+    h1{ font-size:26px; }
+    .memorial h2{ font-size:21px; }
+    input[type="text"]{ font-size:20px; }
+    .compose-btn{ letter-spacing:0.22em; font-size:13px; }
+  }
+</style>
+</head>
+<body>
+<a href="../../index.html" class="back">← cue sheet</a>
+<button class="sheet-toggle" id="sheetToggle" aria-label="open call sheet">≡</button>
+
+<header>
+  <div class="candle-wrap">
+    <svg class="candle" viewBox="0 0 42 72" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffbb66" stop-opacity="0.95"/>
+          <stop offset="60%" stop-color="#ffbb66" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#ffbb66" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="wax" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#e9d9b8"/>
+          <stop offset="50%" stop-color="#f6ecd3"/>
+          <stop offset="100%" stop-color="#d9c494"/>
+        </linearGradient>
+      </defs>
+      <ellipse class="glow" cx="21" cy="18" rx="22" ry="26" fill="url(#glow)"/>
+      <rect x="15" y="30" width="12" height="38" fill="url(#wax)" stroke="#80604a" stroke-width="0.5"/>
+      <ellipse cx="21" cy="30" rx="6" ry="1.5" fill="#f6ecd3" stroke="#80604a" stroke-width="0.4"/>
+      <ellipse cx="21" cy="68" rx="6" ry="1.5" fill="#a8855a" stroke="#80604a" stroke-width="0.3"/>
+      <line x1="21" y1="30" x2="21" y2="24" stroke="#2b231a" stroke-width="0.8"/>
+      <g class="flame-group">
+        <path d="M21 10 Q26 16 21 24 Q16 16 21 10 Z" fill="#e9a556"/>
+        <path d="M21 13 Q23.5 17 21 23 Q18.5 17 21 13 Z" fill="#ffd99a"/>
+        <circle cx="21" cy="19" r="1" fill="#fff6dc"/>
+      </g>
+    </svg>
+  </div>
+  <h1>In Loving Memory of<span class="comma">,</span></h1>
+  <div class="byline">The Gentle Record Co.</div>
+  <div class="est">Est. 2026 · a service of remembrance</div>
+</header>
+
+<section class="compose">
+  <label for="nameInput">Please enter the name of your loved one</label>
+  <input type="text" id="nameInput" placeholder="(a name)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60">
+  <button class="compose-btn" id="composeBtn">COMPOSE A REMEMBRANCE</button>
+</section>
+
+<div class="spinner" id="spinner">composing</div>
+
+<section class="memorial" id="memorial">
+  <h2 id="memName"></h2>
+  <div class="dates" id="memDates"></div>
+  <div class="body" id="memBody"></div>
+  <div class="actions">
+    <button class="archive-btn" id="archiveBtn">ARCHIVE THIS REMEMBRANCE</button>
+    <button class="again-btn" id="againBtn">compose another</button>
+  </div>
+</section>
+
+<section class="archive-section">
+  <div class="archive-title">The Record</div>
+  <div class="archive-sub">Those we have remembered</div>
+  <div class="archive-list" id="archiveList"></div>
+</section>
+
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <button class="sheet-close" id="sheetClose" aria-label="close call sheet">×</button>
+  <h3>Call sheet</h3>
+  <div class="sheet-sub">The Gentle Record Co. · a service of remembrance</div>
+
+  <div class="row"><span class="l">session</span><span class="r" id="rSession">—</span></div>
+  <div class="row"><span class="l">composed tonight</span><span class="r" id="rComposed">0</span></div>
+  <div class="row"><span class="l">archived tonight</span><span class="r" id="rArchived">0</span></div>
+  <div class="row"><span class="l">archive total</span><span class="r" id="rTotal">—</span></div>
+  <div class="row"><span class="l">of which, yours</span><span class="r" id="rMine">0</span></div>
+  <div class="row"><span class="l">pools</span><span class="r wrap" id="rPools">—</span></div>
+  <div class="row"><span class="l">possible memorials</span><span class="r" id="rPossible">—</span></div>
+
+  <div class="off">
+    <div class="label">— off the record —</div>
+    <div class="row"><span class="l">verification performed</span><span class="r">none</span></div>
+    <div class="row"><span class="l">consent of family</span><span class="r">not sought</span></div>
+    <div class="row"><span class="l">facts composed</span><span class="r wrap">age, cause, place, occupation, family, hymn, closing</span></div>
+    <div class="row"><span class="l">facts retained about input</span><span class="r">only the name typed</span></div>
+    <div class="row"><span class="l">same name, entered twice</span><span class="r">new person</span></div>
+    <div class="row"><span class="l">pronoun used</span><span class="r">they · uniformly</span></div>
+    <div class="row"><span class="l">archive before your arrival</span><span class="r" id="rSeed">—</span></div>
+    <div class="row"><span class="l">archive retention</span><span class="r wrap">indefinite · in your browser</span></div>
+    <div class="row"><span class="l">referent per memorial</span><span class="r">0 of 1</span></div>
+  </div>
+  <div class="confession">
+    The warmth is the product. The dead are the pretext.
+  </div>
+</aside>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------- pools ----------
+  const FIRST = ['Margaret','Rose','Daniel','Ellen','Marcus','Thomas','Angela','Henry','Sarah','Peter','Lydia','Walter','Vivien','Arthur','Clara','Joseph','Mary','James','Catherine','Edward','Ruth','Benjamin','Dorothy','Francis','Helen','Richard','Alice','Samuel','Eleanor','Nathan','Beatrice','Phillip','Agnes','Charles','Josephine','Simon','Martha','Louis','Esther','Oliver','Hazel','Franklin','Nora','Everett','Pearl','Clyde','Mabel','Harold','Winifred'];
+  const LAST = ['Hollister','Monroe','Sinclair','Vance','Whitaker','Cross','Drake','Finch','Grant','Hale','Keene','Larkin','Merritt','Oakley','Paulsen','Quinn','Redd','Shaw','Thorne','Underwood','Vale','Walsh','Yates','Abbott','Barnes','Carver','Dunham','Ellis','Fletcher','Goode','Hemphill','Ivers','Jarrell','Kincaid','Lennox','McBride'];
+  const PLACE = [
+    'a small farm outside Perryville, Missouri',
+    'a riverfront house in Kennebunkport, Maine',
+    'a redbrick row house in Scranton, Pennsylvania',
+    'the hill country near Fredericksburg, Texas',
+    'a shingled cottage on Mount Desert Island',
+    'a mill town on the Blackstone, Rhode Island',
+    'a ranch outside Billings, Montana',
+    'a shotgun house in the Marigny, New Orleans',
+    'a clapboard parsonage in Wolfeboro, New Hampshire',
+    'an orchard above Yakima',
+    'a cottage on Beaver Island',
+    'a cold-water flat in the Bronx',
+    'a granite-front store in Barre, Vermont',
+    'a sun-bleached bungalow in Pass Christian',
+    'a stone farmhouse outside Harpers Ferry',
+    'a ranch house on the outskirts of Elko',
+    'a lake cabin on Rainy Lake'
+  ];
+  const JOB = [
+    'a beloved elementary-school teacher for thirty-four years',
+    'a longshoreman who worked the New Bedford piers',
+    'a piano tuner known across three counties',
+    'a pharmacist who ran the corner shop on Fillmore',
+    'a union organizer who never missed a meeting',
+    'a postmaster who served the town for a generation',
+    'a railroad conductor on the B&O line',
+    'a nurse at the county hospital',
+    'a dairy farmer and a notoriously poor sleeper',
+    'a cobbler whose window light was never off before dawn',
+    'a church organist with a famous touch',
+    'a librarian who knew every spine by its weight',
+    'a riveter at the Fore River shipyard',
+    'a potter and a terrible dancer',
+    'a seed-corn salesman who kept the almanac in his coat',
+    'a kindergarten aide and a volunteer firefighter'
+  ];
+  const KIDS = [
+    'three children, six grandchildren, and a great-grandson named after them',
+    'a daughter in San Diego and a son in Peoria',
+    'two daughters, Amelia and Clara, and a stepson, Owen',
+    'no children, but a nephew who called daily',
+    'four children and nine grandchildren',
+    'a son who preceded them',
+    'a daughter, now grown, who shares their laugh',
+    'a brother in Omaha and a half-sister in Jacksonville',
+    'their husband of fifty-one years and two step-granddaughters',
+    'their wife, Eleanor, and the border collie she picked out'
+  ];
+  const HYMN = [
+    'would hum "In the Garden" without noticing',
+    'kept a copy of the 1940 hymnal with the binding retaped twice',
+    'could not hear "Shall We Gather at the River" without crying',
+    'marked Psalm 46 in red pencil and left no other marks in the book',
+    'preferred the Methodist tune for "Amazing Grace" over the Shaker one',
+    'sang alto, never the melody',
+    'took communion in the Lutheran cup and would not say why',
+    'left a fiddle in the attic that nobody has the courage to tune'
+  ];
+  const CLOSE = [
+    'Services will be held Thursday at Mount Carmel.',
+    'A memorial gathering is planned for early spring.',
+    'Interment was private.',
+    'The family requests, in lieu of flowers, donations to the local library.',
+    'Friends are invited to share stories after the service.',
+    'A reception will follow at the Grange hall.'
+  ];
+  const CAUSE = [
+    'passed quietly at home',
+    'died peacefully surrounded by family',
+    'slipped away in the small hours',
+    'passed on in the company of their own thoughts',
+    'went to their rest after a short illness'
+  ];
+  const DAY = ['Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const SEASON = ['a crisp autumn','a bright spring','a quiet winter','a late summer','an early-November','an early-March'];
+
+  const POOL_SIZES = {
+    place: PLACE.length,
+    job: JOB.length,
+    kids: KIDS.length,
+    hymn: HYMN.length,
+    closing: CLOSE.length,
+    cause: CAUSE.length
+  };
+  const POSSIBLE = Object.values(POOL_SIZES).reduce((a,b)=>a*b, 1);
+
+  // ---------- rng ----------
+  function mulberry32(a){
+    a = (a|0) || 1;
+    return function(){
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a>>>15), a | 1);
+      t ^= t + Math.imul(t ^ (t>>>7), t | 61);
+      return ((t ^ (t>>>14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(arr, rng){ return arr[Math.floor(rng()*arr.length)]; }
+
+  // ---------- generator ----------
+  function composeFor(name, rng){
+    const age = 61 + Math.floor(rng()*34);
+    const year = 2021 + Math.floor(rng()*6);
+    const born = year - age;
+    return {
+      name: name,
+      age: age,
+      year: year,
+      born: born,
+      day: pick(DAY, rng),
+      season: pick(SEASON, rng),
+      place: pick(PLACE, rng),
+      job: pick(JOB, rng),
+      kids: pick(KIDS, rng),
+      hymn: pick(HYMN, rng),
+      closing: pick(CLOSE, rng),
+      cause: pick(CAUSE, rng)
+    };
+  }
+
+  function renderObit(m){
+    return [
+      `${m.name} ${m.cause}, at the age of ${m.age}, on ${m.season} ${m.day} morning.`,
+      `Born in ${m.born}, they were ${m.job}, and made their home on ${m.place}.`,
+      `They are survived by ${m.kids}, and ${m.hymn}.`,
+      m.closing
+    ];
+  }
+
+  // ---------- storage ----------
+  const LS_KEY = 'tgrc_archive_v1';
+  const LS_MINE = 'tgrc_mine_v1';
+  const LS_SESSION = 'tgrc_session_v1';
+
+  function safeGet(k, fallback){
+    try{
+      const v = localStorage.getItem(k);
+      return v==null ? fallback : JSON.parse(v);
+    }catch(e){ return fallback; }
+  }
+  function safeSet(k, v){
+    try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+  }
+
+  // ---------- seed archive on first visit ----------
+  function monthShort(m){ return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]; }
+  function fmtTs(ts){
+    const d = new Date(ts);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+
+  function seedArchive(){
+    const rng = mulberry32(20261129);
+    const n = 24;
+    const now = Date.now();
+    const out = [];
+    for(let i=0;i<n;i++){
+      const first = pick(FIRST, rng);
+      const last = pick(LAST, rng);
+      const name = first+' '+last;
+      const daysBack = 2 + Math.floor(rng()*42);
+      const hoursBack = Math.floor(rng()*24);
+      const ts = now - (daysBack*86400000 + hoursBack*3600000);
+      const m = composeFor(name, rng);
+      out.push({ name: name, m: m, ts: ts, mine: false });
+    }
+    out.sort((a,b)=>b.ts-a.ts);
+    return out;
+  }
+
+  // ---------- state ----------
+  let archive = safeGet(LS_KEY, null);
+  let seededNow = false;
+  if(!archive || !Array.isArray(archive) || archive.length===0){
+    archive = seedArchive();
+    seededNow = true;
+    safeSet(LS_KEY, archive);
+  }
+  let mineCount = safeGet(LS_MINE, 0) | 0;
+
+  let sessionStart = safeGet(LS_SESSION, 0);
+  if(!sessionStart || (Date.now() - sessionStart) > 6*3600000){
+    sessionStart = Date.now();
+    safeSet(LS_SESSION, sessionStart);
+  }
+
+  let composedTonight = 0;
+  let archivedTonight = 0;
+  let currentMemorial = null;
+  let currentArchived = false;
+  const seedCount = archive.filter(x=>!x.mine).length;
+
+  // ---------- helpers ----------
+  function el(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function cleanName(s){
+    s = String(s||'').trim().replace(/\s+/g,' ');
+    // collapse any crazy input but allow unicode letters, marks, hyphens, apostrophes, periods, spaces
+    s = s.replace(/[^\p{L}\p{M}\p{N}'’\-\. ,]/gu, '');
+    if(s.length > 50) s = s.slice(0,50);
+    return s;
+  }
+
+  // ---------- render ----------
+  function renderArchive(){
+    const list = el('archiveList');
+    list.innerHTML = '';
+    const items = archive.slice(0, 40);
+    for(const it of items){
+      const div = document.createElement('div');
+      div.className = 'archive-item' + (it.mine ? ' mine' : '');
+      const lines = renderObit(it.m);
+      div.innerHTML =
+        '<div class="n">'+esc(it.name)+'</div>'+
+        '<div class="d">'+esc(String(it.m.born))+'&nbsp;–&nbsp;'+esc(String(it.m.year))+'</div>'+
+        '<div class="b">'+esc(lines[0])+' '+esc(lines[1])+'</div>'+
+        '<div class="ts">archived '+fmtTs(it.ts)+(it.mine ? ' · your entry' : '')+'</div>';
+      list.appendChild(div);
+    }
+  }
+
+  function renderCallSheet(){
+    el('rSession').textContent = fmtTs(sessionStart);
+    el('rComposed').textContent = String(composedTonight);
+    el('rArchived').textContent = String(archivedTonight);
+    el('rTotal').textContent = String(archive.length);
+    el('rMine').textContent = String(mineCount);
+    el('rPools').textContent =
+      POOL_SIZES.place+' places · '+POOL_SIZES.job+' lives · '+POOL_SIZES.kids+' families · '+POOL_SIZES.hymn+' hymns · '+POOL_SIZES.closing+' closings · '+POOL_SIZES.cause+' causes';
+    el('rPossible').textContent = POSSIBLE.toLocaleString('en-US');
+    el('rSeed').textContent = String(seedCount) + (seededNow ? ' · composed just now, before your first tap' : ' · composed before your first visit');
+  }
+
+  // ---------- compose flow ----------
+  const nameInput = el('nameInput');
+  const composeBtn = el('composeBtn');
+  const spinner = el('spinner');
+  const memorial = el('memorial');
+  const archiveBtn = el('archiveBtn');
+  const againBtn = el('againBtn');
+
+  function hideMemorial(){
+    memorial.classList.remove('on');
+    currentMemorial = null;
+    currentArchived = false;
+    archiveBtn.classList.remove('done');
+    archiveBtn.textContent = 'ARCHIVE THIS REMEMBRANCE';
+  }
+
+  function showMemorial(m){
+    currentMemorial = m;
+    currentArchived = false;
+    archiveBtn.classList.remove('done');
+    archiveBtn.textContent = 'ARCHIVE THIS REMEMBRANCE';
+    el('memName').textContent = m.name;
+    el('memDates').textContent = m.born + ' – ' + m.year;
+    const body = el('memBody');
+    body.innerHTML = '';
+    for(const line of renderObit(m)){
+      const p = document.createElement('p');
+      p.textContent = line;
+      body.appendChild(p);
+    }
+    memorial.classList.add('on');
+  }
+
+  function compose(){
+    const raw = nameInput.value;
+    const name = cleanName(raw);
+    if(!name){
+      nameInput.focus();
+      return;
+    }
+    nameInput.value = name;
+    composeBtn.disabled = true;
+    hideMemorial();
+    spinner.classList.add('on');
+    const rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = rm ? 500 : 1800;
+    setTimeout(()=>{
+      spinner.classList.remove('on');
+      composeBtn.disabled = false;
+      // fresh rng per compose: non-deterministic by design
+      const seed = (Date.now() ^ Math.floor(Math.random()*1e9)) >>> 0;
+      const rng = mulberry32(seed);
+      const m = composeFor(name, rng);
+      composedTonight++;
+      showMemorial(m);
+      renderCallSheet();
+      memorial.scrollIntoView({behavior: rm ? 'auto' : 'smooth', block: 'center'});
+    }, delay);
+  }
+
+  composeBtn.addEventListener('click', compose);
+  nameInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      compose();
+    }
+  });
+
+  archiveBtn.addEventListener('click', function(){
+    if(!currentMemorial || currentArchived) return;
+    const entry = { name: currentMemorial.name, m: currentMemorial, ts: Date.now(), mine: true };
+    archive.unshift(entry);
+    if(archive.length > 120) archive.length = 120;
+    mineCount++;
+    archivedTonight++;
+    safeSet(LS_KEY, archive);
+    safeSet(LS_MINE, mineCount);
+    currentArchived = true;
+    archiveBtn.classList.add('done');
+    archiveBtn.textContent = 'ARCHIVED · ' + fmtTs(entry.ts).split(' ')[1];
+    renderArchive();
+    renderCallSheet();
+  });
+
+  againBtn.addEventListener('click', function(){
+    hideMemorial();
+    nameInput.value = '';
+    nameInput.focus();
+    nameInput.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  // ---------- call sheet toggle ----------
+  const sheet = el('sheet');
+  const sheetToggle = el('sheetToggle');
+  const sheetClose = el('sheetClose');
+  function openSheet(){ sheet.classList.add('on'); sheet.setAttribute('aria-hidden','false'); renderCallSheet(); }
+  function closeSheet(){ sheet.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); }
+  sheetToggle.addEventListener('click', openSheet);
+  sheetClose.addEventListener('click', closeSheet);
+
+  // ---------- init ----------
+  renderArchive();
+  renderCallSheet();
+})();
+</script>
+</body>
+</html>
