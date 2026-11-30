@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060504">
+<title>Square Law</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060504;
+    --cream:#efe2c6;
+    --warm:#f0b96b;
+    --gold:#d79348;
+    --dim:#77654a;
+    --line:#221c14;
+    --ice:#8ab3cc;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--cream);
+    font-family:"Cormorant Garamond",Georgia,serif;overflow:hidden;overscroll-behavior:none}
+  body{
+    height:100dvh;display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 40px) 14px calc(env(safe-area-inset-bottom) + 14px);
+    -webkit-user-select:none;user-select:none;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .back{
+    position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;z-index:30;
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;
+    color:var(--dim);text-decoration:none;
+  }
+  .sheet-btn{
+    position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:12px;z-index:30;
+    width:28px;height:28px;padding:0;border:1px solid var(--dim);border-radius:3px;
+    background:none;color:var(--dim);font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1;
+    display:none;
+  }
+  .sheet-btn.on{display:block}
+
+  .head{flex:0 0 auto;text-align:center;min-height:74px}
+  .cue{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+  .scene{font-style:italic;font-size:17px;color:#b9a57f;margin-top:6px;min-height:20px;transition:opacity .5s}
+  .ask{font-size:28px;font-weight:500;line-height:1.1;margin-top:2px;transition:opacity .5s}
+  .hide{opacity:0}
+
+  .room{flex:1 1 auto;min-height:0;display:flex;gap:10px;align-items:stretch;margin-top:6px}
+  .stage{flex:1 1 auto;min-width:0;position:relative}
+  canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  .wheelcol{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .wheel{
+    flex:1 1 auto;width:58px;border-radius:9px;position:relative;touch-action:none;cursor:ns-resize;
+    border:1px solid #2b241a;outline:none;
+    background-color:#14110d;
+    background-image:repeating-linear-gradient(180deg,#2d261c 0 2px,#17130e 2px 6px,#0b0907 6px 9px,#17130e 9px 12px);
+    background-size:100% 12px;
+    box-shadow:inset 0 0 0 1px #000, inset 0 26px 30px -8px #000, inset 0 -26px 30px -8px #000;
+  }
+  .wheel:focus-visible{border-color:var(--gold)}
+  .wheel.off{opacity:.35;pointer-events:none}
+  .wcap{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;height:12px}
+
+  .foot{flex:0 0 auto;display:flex;justify-content:center;padding-top:12px;min-height:58px}
+  .go{
+    font-family:"Cormorant Garamond",serif;font-size:19px;font-style:italic;letter-spacing:.02em;
+    color:var(--bg);background:var(--cream);border:0;border-radius:2px;padding:10px 26px;min-width:170px;
+    transition:opacity .3s;
+  }
+  .go:disabled{opacity:.16}
+  .go.gone{visibility:hidden}
+
+  /* report */
+  .report{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:calc(env(safe-area-inset-top) + 58px) 22px calc(env(safe-area-inset-bottom) + 40px);
+    display:none;opacity:0;transition:opacity .9s}
+  .report.on{display:block}
+  .report.in{opacity:1}
+  .report h2{font-family:"JetBrains Mono",monospace;font-weight:400;font-size:10px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase;margin:0 0 22px}
+  .row{border-top:1px solid var(--line);padding:13px 0 14px}
+  .row .k{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .row .v{font-size:25px;line-height:1.15;margin-top:5px}
+  .row .v b{font-weight:600;color:var(--warm)}
+  .row .o{font-style:italic;font-size:16px;color:#a8946e;margin-top:2px}
+  .last{border-top:1px solid var(--line);padding-top:24px;margin-top:2px;font-size:27px;line-height:1.18;font-weight:500}
+  .again{display:inline-block;margin-top:30px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;color:var(--dim);
+    background:none;border:0;border-bottom:1px solid var(--dim);padding:0 0 2px}
+
+  /* call sheet */
+  .sheet{position:fixed;inset:0;z-index:40;background:#0b0907;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;
+    padding:calc(env(safe-area-inset-top) + 52px) 20px calc(env(safe-area-inset-bottom) + 40px);
+    font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:#b7a684}
+  .sheet.on{display:block}
+  .sheet h3{font-weight:400;font-size:10px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase;margin:0 0 14px}
+  .sheet dl{margin:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px 12px}
+  .sheet dt{color:var(--dim)}
+  .sheet dd{margin:0;text-align:right;color:var(--cream)}
+  .sheet .otr{margin:22px 0 12px;color:var(--ice);letter-spacing:.1em}
+  .sheet .ice dd{color:var(--ice)}
+  .sheet canvas{display:block;width:100%;max-width:300px;height:190px;margin:18px auto 6px}
+  .sheet .leg{text-align:center;color:var(--dim);font-size:9.5px;letter-spacing:.06em}
+  .sheet .conf{margin-top:24px;color:var(--ice);font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px;line-height:1.25}
+  .sheet .x{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:12px;width:28px;height:28px;padding:0;border:1px solid var(--dim);
+    border-radius:3px;background:#0b0907;color:var(--dim);font-family:inherit;font-size:13px}
+
+  @media (max-height:560px){ .ask{font-size:24px} .head{min-height:64px} }
+  @media (prefers-reduced-motion: reduce){
+    .scene,.ask,.report,.go{transition:none}
+  }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← cue sheet</a>
+<button class="sheet-btn" id="sheetBtn" aria-label="call sheet">≡</button>
+
+<div class="head">
+  <div class="cue" id="cue">cue 1 / 4</div>
+  <div class="scene" id="scene">One lamp, at full.</div>
+  <div class="ask" id="ask">Bring it down to half.</div>
+</div>
+
+<div class="room">
+  <div class="stage"><canvas id="c"></canvas></div>
+  <div class="wheelcol">
+    <div class="wheel" id="wheel" tabindex="0" role="slider" aria-label="level wheel, unmarked" aria-valuetext="unmarked"></div>
+    <div class="wcap">wheel</div>
+  </div>
+</div>
+
+<div class="foot"><button class="go" id="go" disabled>that’s half</button></div>
+
+<div class="report" id="report">
+  <h2>what the board recorded</h2>
+  <div id="rows"></div>
+  <div class="last" id="last"></div>
+  <button class="again" id="again">strike &amp; reset</button>
+</div>
+
+<div class="sheet" id="sheet">
+  <button class="x" id="sheetX" aria-label="close">×</button>
+  <h3>call sheet · square law</h3>
+  <dl id="led"></dl>
+  <canvas id="plot" width="600" height="380"></canvas>
+  <div class="leg" id="leg"></div>
+  <div class="otr">— off the record —</div>
+  <dl class="ice" id="otr"></dl>
+  <div class="conf">The wheel was the only honest thing in the room. It felt broken.</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var N = 1000, COLS = 25, ROWS = 40;
+  var TRAVEL = 520;                 // px of drag from full to nothing — linear in light, always
+  var KEY = 'squarelaw.v1';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var cv = $('c'), ctx = cv.getContext('2d');
+  var wheel = $('wheel'), go = $('go');
+  var W = 0, H = 0, DPR = 1;
+
+  // ---------- light, honestly ----------
+  function enc(l){ l = l < 0 ? 0 : l > 1 ? 1 : l; return l <= 0.0031308 ? 12.92*l : 1.055*Math.pow(l, 1/2.4) - 0.055; }
+  function col(l){ // warm tungsten tint, applied in linear light, then encoded for the screen
+    return 'rgb(' + Math.round(enc(l)*255) + ',' + Math.round(enc(l*0.80)*255) + ',' + Math.round(enc(l*0.50)*255) + ')';
+  }
+
+  // ---------- state ----------
+  var cue = 0;            // 0 lamp · 1 lamp again · 2 windows · 3 hill
+  var val = 1;            // wheel value, 1 = everything this cue started with
+  var busy = false;       // in a transition
+  var anim = null;        // {t0, dur, draw(t), done()}
+  var L1 = 1, L2 = 1, n3 = N, n4 = N;
+  var guessBefore = null; // what was written down before cue 1 (return visits only)
+  var store = load();
+
+  // shuffled order the windows go out in
+  var rank = [], tint = [];
+  (function(){
+    var a = [], i, j, t;
+    for (i = 0; i < N; i++) a.push(i);
+    for (i = N - 1; i > 0; i--) { j = Math.floor(Math.random()*(i+1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+    for (i = 0; i < N; i++) { rank[a[i]] = i; tint[i] = 0.55 + Math.random()*0.45; }
+  })();
+
+  function load(){
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.runs)) return s; } catch(e){}
+    return { runs: [] };
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+  function geo(arr){ var s = 0, k = 0; arr.forEach(function(x){ if (x > 0) { s += Math.log(x); k++; } }); return k ? Math.exp(s/k) : null; }
+  (function(){
+    var hs = [];
+    store.runs.forEach(function(r){ hs.push(r.r1); hs.push(r.r2); });
+    guessBefore = geo(hs);
+  })();
+
+  // ---------- drawing ----------
+  function resize(){
+    var r = cv.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(50, r.width); H = Math.max(50, r.height);
+    cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+
+  function clear(){ ctx.fillStyle = '#060504'; ctx.fillRect(0, 0, W, H); }
+
+  function drawLamp(L){
+    var cx = W/2, cy = H*0.46, R = Math.min(W*0.36, H*0.3);
+    var g, i;
+    // spill around the lens
+    var RO = Math.min(R*2.3, W/2, cy, H - cy);
+    g = ctx.createRadialGradient(cx, cy, R, cx, cy, RO);
+    g.addColorStop(0, col(L*0.09)); g.addColorStop(0.4, col(L*0.025)); g.addColorStop(1, 'rgba(6,5,4,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, RO, 0, 6.2832); ctx.fill();
+    // lens
+    g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    g.addColorStop(0, col(L)); g.addColorStop(0.7, col(L*0.92)); g.addColorStop(1, col(L*0.7));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
+    // fresnel rings
+    ctx.strokeStyle = 'rgba(0,0,0,0.13)'; ctx.lineWidth = 1;
+    for (i = 1; i < 7; i++) { ctx.beginPath(); ctx.arc(cx, cy, R*i/7, 0, 6.2832); ctx.stroke(); }
+    // housing — visible even when the lamp is out
+    ctx.strokeStyle = '#1d1913'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, R + 3, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = '#2a241b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R + 6, 0, 6.2832); ctx.stroke();
+    // yoke
+    ctx.strokeStyle = '#17130e'; ctx.lineWidth = 4; ctx.beginPath();
+    ctx.moveTo(cx - R - 14, cy); ctx.lineTo(cx - R - 14, cy - R - 22); ctx.lineTo(cx + R + 14, cy - R - 22); ctx.lineTo(cx + R + 14, cy);
+    ctx.stroke();
+  }
+
+  function gridGeom(){
+    var p = Math.min((W - 8)/COLS, (H - 8)/ROWS);
+    return { p: p, x0: (W - p*COLS)/2, y0: (H - p*ROWS)/2 };
+  }
+  function drawWindows(nLit, alpha){
+    var g = gridGeom(), p = g.p, w = Math.max(1.5, p*0.5), h = Math.max(2, p*0.64), i, x, y;
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    for (i = 0; i < N; i++) {
+      x = g.x0 + (i % COLS)*p + (p - w)/2; y = g.y0 + Math.floor(i/COLS)*p + (p - h)/2;
+      if (rank[i] < nLit) ctx.fillStyle = col(tint[i]); else ctx.fillStyle = '#15120d';
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function hillPos(){ return { x: W/2, y: H*0.44, rx: Math.min(W*0.3, 96) }; }
+  function drawHill(L){
+    var h = hillPos(), g;
+    // the far ridge
+    var hg = ctx.createLinearGradient(0, h.y, 0, H);
+    hg.addColorStop(0, '#0b0907'); hg.addColorStop(1, '#060504');
+    ctx.fillStyle = hg; ctx.beginPath();
+    ctx.moveTo(0, h.y + 26); ctx.quadraticCurveTo(W*0.5, h.y - 4, W, h.y + 34); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#17130e'; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(0, h.y + 26); ctx.quadraticCurveTo(W*0.5, h.y - 4, W, h.y + 34); ctx.stroke();
+    // the town: one glow whose light is exactly the fraction of windows still lit
+    ctx.save(); ctx.translate(h.x, h.y); ctx.scale(1, 0.46);
+    g = ctx.createRadialGradient(0, 0, 0, 0, 0, h.rx);
+    g.addColorStop(0, col(L)); g.addColorStop(0.3, col(L*0.6)); g.addColorStop(0.62, col(L*0.14)); g.addColorStop(1, 'rgba(6,5,4,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, h.rx, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw(){
+    if (anim) return;
+    clear();
+    if (cue === 0) drawLamp(val);
+    else if (cue === 1) drawLamp(L1*val);
+    else if (cue === 2) drawWindows(Math.round(val*N));
+    else drawHill(val);
+  }
+
+  function run(dur, fn, done){
+    if (RM) dur = 0;
+    anim = { t0: performance.now(), dur: dur, fn: fn, done: done };
+    requestAnimationFrame(step);
+  }
+  function step(now){
+    if (!anim) return;
+    var t = anim.dur ? Math.min(1, (now - anim.t0)/anim.dur) : 1;
+    clear(); anim.fn(t);
+    if (t < 1) requestAnimationFrame(step);
+    else { var d = anim.done; anim = null; if (d) d(); }
+  }
+  function ease(t){ return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2; }
+
+  // ---------- the wheel: no markings, no position, no memory ----------
+  var dragY = null, ridge = 0;
+  function nudge(dy){
+    if (busy) return;
+    var v = val - dy/TRAVEL;
+    v = v < 0 ? 0 : v > 1 ? 1 : v;
+    ridge = (ridge + dy) % 12;
+    wheel.style.backgroundPositionY = ridge + 'px';
+    if (v !== val) { val = v; draw(); }
+    go.disabled = !(val < 0.995);
+  }
+  wheel.addEventListener('pointerdown', function(e){ dragY = e.clientY; try { wheel.setPointerCapture(e.pointerId); } catch(x){} e.preventDefault(); });
+  wheel.addEventListener('pointermove', function(e){ if (dragY == null) return; var dy = e.clientY - dragY; dragY = e.clientY; nudge(dy); });
+  function up(){ dragY = null; }
+  wheel.addEventListener('pointerup', up); wheel.addEventListener('pointercancel', up);
+  wheel.addEventListener('wheel', function(e){ e.preventDefault(); nudge(e.deltaY*0.25); }, { passive: false });
+  wheel.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowDown') { nudge(e.shiftKey ? 2 : 8); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { nudge(e.shiftKey ? -2 : -8); e.preventDefault(); }
+  });
+  document.addEventListener('touchmove', function(e){ if (!$('report').classList.contains('on') && !$('sheet').classList.contains('on')) e.preventDefault(); }, { passive: false });
+
+  // ---------- the cue stack ----------
+  var SCENES = [
+    ['One lamp, at full.', 'Bring it down to half.', 'that’s half'],
+    ['Same lamp, where you left it.', 'Half again.', 'that’s half'],
+    ['A thousand windows. Somebody is home in each.', 'Put out half.', 'that’s half'],
+    ['The same thousand, from the hill.', 'Put out half.', 'that’s half']
+  ];
+  function setText(i, then){
+    var s = $('scene'), a = $('ask');
+    s.classList.add('hide'); a.classList.add('hide');
+    setTimeout(function(){
+      $('cue').textContent = 'cue ' + (i + 1) + ' / 4';
+      s.textContent = SCENES[i][0]; a.textContent = SCENES[i][1]; go.textContent = SCENES[i][2];
+      s.classList.remove('hide'); a.classList.remove('hide');
+      if (then) then();
+    }, RM ? 0 : 520);
+  }
+  function lock(on){ busy = on; wheel.classList.toggle('off', on); go.disabled = true; }
+
+  go.addEventListener('click', function(){
+    if (busy || !(val < 0.995)) return;
+    lock(true);
+    if (cue === 0) {
+      L1 = val; cue = 1; val = 1;
+      setText(1, function(){ draw(); lock(false); });
+    } else if (cue === 1) {
+      L2 = L1*val;
+      var from = L2;
+      setText(2);
+      run(900, function(t){ drawLamp(from*(1 - ease(t))); }, function(){
+        cue = 2; val = 1;
+        run(1300, function(t){ drawWindows(Math.round(ease(t)*N)); }, function(){ draw(); lock(false); });
+      });
+    } else if (cue === 2) {
+      n3 = Math.round(val*N);
+      var start = n3;
+      setText(3);
+      // they all come back on, then you walk up the hill
+      run(1100, function(t){ drawWindows(Math.round(start + (N - start)*ease(t))); }, function(){
+        run(1900, function(t){
+          var e = ease(t), h = hillPos(), g = gridGeom();
+          var s = 1 + (0.16 - 1)*e;
+          drawHill(e*e*e);
+          ctx.save();
+          ctx.translate(W/2 + (h.x - W/2)*e, H/2 + (h.y - H/2)*e); ctx.scale(s, s*(1 - 0.5*e)); ctx.translate(-W/2, -H/2);
+          drawWindows(N, 1 - e*e);
+          ctx.restore();
+        }, function(){ cue = 3; val = 1; draw(); lock(false); });
+      });
+    } else {
+      n4 = Math.round(val*N);
+      finish();
+    }
+  });
+
+  // ---------- what the board recorded ----------
+  function pct(x){ x *= 100; return (x < 10 ? (Math.round(x*10)/10) : Math.round(x)) + '%'; }
+  function esc(s){ return String(s).replace(/[&<>]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]; }); }
+  function row(k, v, o){ return '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div>' + (o ? '<div class="o">' + o + '</div>' : '') + '</div>'; }
+
+  function finish(){
+    var r1 = L1, r2 = L2/(L1 || 1e-6);
+    store.runs.push({ t: Date.now(), r1: +r1.toFixed(4), r2: +r2.toFixed(4), n3: n3, n4: n4 });
+    if (store.runs.length > 60) store.runs = store.runs.slice(-60);
+    save();
+
+    var h = '';
+    h += row('cue 1 · half', 'You kept <b>' + pct(L1) + '</b> of the light.', 'Half was 50%.');
+    h += row('cue 2 · half again', 'You kept <b>' + pct(L2) + '</b>.', 'A quarter was owed.');
+    h += row('cue 3 · a thousand windows, from the street', '<b>' + n3 + '</b> still lit.', 'Half was 500.');
+    h += row('cue 4 · the same thousand, from the hill', '<b>' + n4 + '</b> still lit.', 'Half was still 500.');
+    $('rows').innerHTML = h;
+
+    var d = n3 - n4, last;
+    if (d >= 40) last = d + ' households went dark somewhere on the walk up the hill.';
+    else if (d <= -40) last = 'From the hill you spared ' + (-d) + ' more than from the street. Almost nobody does.';
+    else last = 'Street and hill, within ' + Math.abs(d) + ' of each other. Either you counted, or you had been warned.';
+    $('last').textContent = last;
+
+    buildSheet(r1, r2);
+    var rep = $('report');
+    rep.classList.add('on');
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ rep.classList.add('in'); }); });
+    $('sheetBtn').classList.add('on');
+  }
+
+  function buildSheet(r1, r2){
+    var g = geo([r1, r2]) || 0.5;
+    var n = Math.log(g)/Math.log(0.5);              // light = level^n would make this wheel feel even to you
+    var runs = store.runs.length;
+    var led = [
+      ['wheel wiring', 'linear in light'],
+      ['full travel', TRAVEL + ' px'],
+      ['cue 1 · kept', pct(r1)],
+      ['cue 2 · kept of the rest', pct(r2)],
+      ['written down before cue 2', pct(r1) + ' · you ' + pct(r2)],
+      ['written down before you arrived', guessBefore ? pct(guessBefore) + ' · you ' + pct(r1) : 'nothing yet'],
+      ['your curve', 'level^' + n.toFixed(2)],
+      ['a square law', 'level^2.00'],
+      ['windows', N + ' · shuffled'],
+      ['from the hill', 'light = lit ÷ ' + N],
+      ['street → hill', (n4 - n3 > 0 ? '+' : '') + (n4 - n3) + ' windows'],
+      ['mornings measured', String(runs)]
+    ];
+    $('led').innerHTML = led.map(function(e){ return '<dt>' + esc(e[0]) + '</dt><dd>' + esc(e[1]) + '</dd>'; }).join('');
+    var otr = [
+      ['markings on the wheel', 'none · on purpose'],
+      ['“half”', 'never defined'],
+      ['a number, at any cue', 'available · withheld'],
+      ['asked for one', 'no'],
+      ['your screen’s own curve', 'undone, roughly'],
+      ['kept', 'your halves · this browser']
+    ];
+    $('otr').innerHTML = otr.map(function(e){ return '<dt>' + esc(e[0]) + '</dt><dd>' + esc(e[1]) + '</dd>'; }).join('');
+    $('leg').textContent = 'dashed: the wheel · thin: square law · gold: you';
+    plot(n, [[0.5, r1], [0.25, r1*r2]]);
+  }
+
+  function plot(n, pts){
+    var p = $('plot'), c = p.getContext('2d'), w = p.width, h = p.height, m = 34, i, x;
+    var X = function(v){ return m + v*(w - 2*m); }, Y = function(v){ return h - m - v*(h - 2*m); };
+    c.clearRect(0, 0, w, h);
+    c.strokeStyle = '#2a241b'; c.lineWidth = 2; c.strokeRect(m, m, w - 2*m, h - 2*m);
+    c.fillStyle = '#77654a'; c.font = '18px "JetBrains Mono", monospace';
+    c.fillText('light out', m, m - 10); c.textAlign = 'right'; c.fillText('what it felt like →', w - m, h - 8); c.textAlign = 'left';
+    function curve(k, style, lw, dash){
+      c.strokeStyle = style; c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath();
+      for (i = 0; i <= 60; i++) { x = i/60; if (i) c.lineTo(X(x), Y(Math.pow(x, k))); else c.moveTo(X(x), Y(0)); }
+      c.stroke(); c.setLineDash([]);
+    }
+    curve(1, '#77654a', 2, [8, 8]);
+    curve(2, '#4a3f2e', 2);
+    curve(n, '#f0b96b', 4);
+    c.fillStyle = '#efe2c6';
+    pts.forEach(function(q){ c.beginPath(); c.arc(X(q[0]), Y(q[1]), 6, 0, 6.2832); c.fill(); });
+  }
+
+  $('sheetBtn').addEventListener('click', function(){ $('sheet').classList.add('on'); });
+  $('sheetX').addEventListener('click', function(){ $('sheet').classList.remove('on'); });
+  $('again').addEventListener('click', function(){ location.reload(); });
+
+  window.addEventListener('resize', resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+  resize();
+
+  // for the curious with a console open
+  window.__board = function(){ return { cue: cue, val: val, L1: L1, L2: L2, n3: n3, n4: n4, busy: busy }; };
+})();
+</script>
+</body>
+</html>

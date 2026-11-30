@@ -832,6 +832,13 @@
       "kind": "question",
       "note": "Type the name. We'll compose the rest.",
       "path": "projects/2026-11-29-in-loving-memory-of/index.html"
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Square Law",
+      "kind": "seed",
+      "note": "One wheel, one word, four cues. You already know what half looks like.",
+      "path": "projects/2026-11-30-square-law/index.html"
     }
   ]
 }
