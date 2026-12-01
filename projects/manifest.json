@@ -839,6 +839,13 @@
       "kind": "seed",
       "note": "One wheel, one word, four cues. You already know what half looks like.",
       "path": "projects/2026-11-30-square-law/index.html"
+    },
+    {
+      "date": "2026-12-01",
+      "title": "(Ask Dave.)",
+      "kind": "question",
+      "note": "Seven circuits, seven bits of tape, twenty minutes to the half. Dave would know. Dave left in 2011.",
+      "path": "projects/2026-12-01-ask-dave/index.html"
     }
   ]
 }

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a09">
+<title>(Ask Dave.)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0a09; --panel:#15130f; --rail:#1f1b15; --line:#2b251c;
+    --cream:#efe2c6; --dim:#85745a; --warm:#f0b96b; --ice:#8ab3cc; --bad:#e2795a;
+    --tape:#e6dcc2; --ink:#2a2118; --blue:#7fa9c4;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--cream)}
+  body{
+    min-height:100dvh;font-family:"Cormorant Garamond",Georgia,serif;
+    padding:calc(env(safe-area-inset-top) + 38px) 12px calc(env(safe-area-inset-bottom) + 16px);
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    max-width:460px;margin:0 auto;overflow-x:hidden;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .back{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;z-index:30;
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;color:var(--dim);text-decoration:none}
+  .sheet-btn{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:12px;z-index:30;width:28px;height:28px;padding:0;
+    border:1px solid var(--dim);border-radius:3px;background:var(--bg);color:var(--dim);
+    font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1;display:none}
+  .sheet-btn.on{display:block}
+
+  .head{text-align:center}
+  .where{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+  .ask{font-size:26px;font-weight:500;line-height:1.1;margin:6px 0 2px}
+  .how{font-style:italic;font-size:16px;color:#b9a57f}
+  .clock{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--dim);margin-top:8px;transition:color .3s}
+  .clock b{color:var(--cream);font-weight:500}
+  .clock.late b,.clock.late{color:var(--warm)}
+  .clock.no{color:var(--bad)}
+
+  .bay{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:2px 0}
+  .row{
+    position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;
+    padding:6px 10px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;
+    text-align:left;font:inherit;touch-action:pan-y;cursor:pointer;overflow:hidden;
+  }
+  .row:last-child{border-bottom:0}
+  .row:focus-visible{outline:1px solid var(--warm);outline-offset:-2px}
+  .ch{flex:0 0 36px;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--dim);letter-spacing:.05em}
+  .ch b{display:block;font-size:14px;color:var(--cream);font-weight:500}
+  .brk{flex:0 0 22px;height:34px;border-radius:3px;background:#0a0908;border:1px solid #3a3226;position:relative}
+  .brk i{position:absolute;left:3px;right:3px;top:3px;height:14px;border-radius:2px;background:#6b5d47;transition:top .15s,background .15s}
+  .brk u{position:absolute;left:50%;bottom:-1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;
+    background:var(--warm);box-shadow:0 0 6px 1px rgba(240,185,107,.7);transform:translateY(9px)}
+  .mid{flex:1 1 auto;min-width:0;padding-bottom:6px}
+  .tape{
+    display:inline-block;max-width:100%;background:var(--tape);color:var(--ink);
+    font-family:"Caveat",cursive;font-weight:700;font-size:19px;line-height:1.05;
+    padding:4px 10px 3px;transform:rotate(var(--tilt,-1deg));transform-origin:left center;
+    box-shadow:0 1px 0 rgba(0,0,0,.5);
+    clip-path:polygon(0 8%,2% 0,98% 3%,100% 12%,99% 92%,97% 100%,3% 97%,0 90%);
+    transition:opacity .25s,transform .25s;
+  }
+  .tape.mine{background:var(--blue);color:#0d1a22}
+  .bare{font-style:italic;font-size:16px;color:var(--dim)}
+  .trace{display:none;font-family:"JetBrains Mono",monospace;font-size:10px;line-height:1.35;color:var(--ice);margin-top:5px}
+  .row.traced .trace{display:block}
+  .row.struck .brk i{top:15px;background:#3a3226}
+  .row.struck .brk u{background:#2b251c;box-shadow:none}
+  .row.struck .tape{opacity:.38;transform:rotate(calc(var(--tilt,-1deg) + 2.5deg)) translateY(1px)}
+  .row.struck .bare{opacity:.45;text-decoration:line-through}
+  .row.struck .ch b{color:var(--dim);text-decoration:line-through}
+  .bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--ice)}
+  .row.tracing .bar{width:100%;transition:width 1.4s linear}
+  .row.tracing .mid::after{content:"following the cable…";display:block;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ice);margin-top:5px}
+  .row.tracing.traced .mid::after{display:none}
+
+  .go{
+    display:block;width:100%;margin-top:12px;padding:13px 10px;border-radius:3px;
+    border:1px solid var(--line);background:none;color:var(--dim);
+    font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .go.ready{border-color:var(--warm);color:var(--warm)}
+
+  /* show */
+  .stage{height:84px;border:1px solid var(--line);border-radius:4px;margin-top:12px;position:relative;overflow:hidden;background:#050404}
+  .wash{position:absolute;inset:0;opacity:0;transition:opacity 1.2s;
+    background:radial-gradient(60% 120% at 30% 0,rgba(240,185,107,.75),transparent 70%),radial-gradient(60% 120% at 72% 0,rgba(226,150,90,.6),transparent 70%)}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(#1a140d,#0a0806)}
+  .report{margin-top:12px}
+  .ln{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;padding:7px 0;border-bottom:1px solid var(--line);color:var(--dim);
+    opacity:0;transform:translateY(4px);transition:opacity .5s,transform .5s}
+  .ln.in{opacity:1;transform:none}
+  .ln b{color:var(--cream);font-weight:500}
+  .ln.hit{color:var(--bad)} .ln.hit b{color:var(--bad)}
+  .ln.safe{color:#b9a57f}
+  .sum{font-size:21px;line-height:1.25;margin:16px 2px 4px;opacity:0;transition:opacity .8s}
+  .sum.in{opacity:1}
+  .sum em{color:#b9a57f;font-size:18px;display:block;margin-top:6px}
+  .leave{margin-top:18px;opacity:0;transition:opacity .8s}
+  .leave.in{opacity:1}
+  .leave p{font-style:italic;font-size:17px;color:#b9a57f;margin:0 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{flex:1 0 44px;min-height:40px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--cream);
+    font-family:"JetBrains Mono",monospace;font-size:13px}
+  .chip:disabled{opacity:.3}
+  .chip.sel{background:var(--blue);color:#0d1a22;border-color:var(--blue);opacity:1}
+  .mytape{margin-top:14px;min-height:34px}
+  .last{font-style:italic;font-size:17px;color:#b9a57f;margin-top:8px}
+
+  .sheet{position:fixed;inset:0;z-index:40;background:rgba(6,5,4,.96);padding:calc(env(safe-area-inset-top) + 48px) 18px 24px;overflow:auto;display:none}
+  .sheet.on{display:block}
+  .sheet h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.22em;color:var(--dim);font-weight:400;margin:0 0 12px}
+  .sheet dl{margin:0;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5}
+  .sheet dt{color:var(--dim);margin-top:10px}
+  .sheet dd{margin:0;color:var(--ice)}
+  .sheet .x{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:12px;width:28px;height:28px;border:1px solid var(--dim);border-radius:3px;background:none;color:var(--dim);font-size:14px}
+  [hidden]{display:none!important}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← cue sheet</a>
+<button class="sheet-btn" id="sheetBtn" aria-label="call sheet">≡</button>
+
+<section id="rig">
+  <div class="head">
+    <div class="where">patch bay · stage left</div>
+    <div class="ask">The new show needs three circuits.</div>
+    <div class="how">tap to strike · hold to trace, ten minutes each</div>
+    <div class="clock" id="clock"></div>
+  </div>
+  <div class="bay" id="bay"></div>
+  <button class="go" id="go" disabled>strike three · 0 of 3</button>
+</section>
+
+<section id="show" hidden>
+  <div class="head">
+    <div class="where" id="showWhere">19:30 · house open</div>
+  </div>
+  <div class="stage"><div class="wash" id="wash"></div><div class="floor"></div></div>
+  <div class="report" id="report"></div>
+  <div class="sum" id="sum"></div>
+  <div class="leave" id="leave">
+    <p>Before you go — tape one, for whoever's next.</p>
+    <div class="chips" id="chips"></div>
+    <div class="mytape" id="mytape"></div>
+    <div class="last" id="last"></div>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" role="dialog" aria-label="call sheet">
+  <button class="x" id="sheetX" aria-label="close">×</button>
+  <h2>CALL SHEET</h2>
+  <dl id="sheetBody"></dl>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ITEMS=[
+    {ch:12,tape:"DO NOT TOUCH — ask Dave",tilt:-1.5,
+     lb:"the cue light on the fly floor",nul:"a socket behind a wall bricked over in 2004",
+     fail:"Q14. The flyman never got his light. The cloth came in an act early."},
+    {ch:19,tape:"leave at 3%. trust me",tilt:1,
+     lb:"a trickle that keeps the old cyc battens warm",nul:"a dimmer nobody dared move; its lamp was struck years ago",
+     fail:"Q1, first full. Six cold battens went together. They had been kept warm for a reason."},
+    {ch:23,tape:"KEEP LIVE!!",tilt:-.5,
+     lb:"the charger for the pit exit signs",nul:"a ghost light with no bulb since the refit",
+     fail:"Nobody noticed. Then the pit needed to find the door."},
+    {ch:31,tape:"see D. before unplugging (2009)",tilt:1.5,
+     lb:"the sump pump under the trap room",nul:"Dave's kettle",
+     fail:"Act two. The trap room took water. Slowly, then not."},
+    {ch:34,tape:null,bare:"(no label. warm to the touch.)",tilt:0,
+     lb:"the prompt desk — all of it",nul:"a heater in a dressing room assigned to nobody",
+     fail:"Q7. The prompt desk went dark. The show called itself from there."},
+    {ch:40,tape:"FRIDGE ??",tilt:-2,
+     lb:"the bar fridge, whose interval pays for the lamps",nul:"a fridge containing one jar",
+     fail:"Interval. Warm beer. The bar took forty pounds; the lamps you hung cost more."},
+    {ch:44,tape:"for the panto — do not strike",tilt:.8,
+     lb:"the hearing loop for the stalls",nul:"a fog machine sold after the 1998 panto",
+     fail:"The show ran clean. Row F heard none of it, and did not complain. They never do."}
+  ];
+  var N=ITEMS.length, NEED=3, TRACES=2;
+  var KEY="askdave.v1";
+  var store={};
+  try{store=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){store={}}
+  var prev={tape:store.tape||null,last:store.last||null,visits:store.visits||0};
+  store.visits=prev.visits+1; save();
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+
+  // which three carry load: drawn now, per visit. The tape was written long before.
+  var idx=[0,1,2,3,4,5,6];
+  for(var i=N-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t}
+  var live={}; idx.slice(0,3).forEach(function(k){live[k]=true});
+
+  var struck={}, traced={}, tracesUsed=0, phase="rig", taped=false;
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var $=function(id){return document.getElementById(id)};
+  var bay=$("bay"),go=$("go"),clock=$("clock");
+  var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function today(){var d=new Date();return d.getDate()+" "+MON[d.getMonth()]}
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+
+  function count(o){var n=0;for(var k in o)if(o[k])n++;return n}
+  function setClock(msg){
+    var m=10+tracesUsed*10;
+    clock.className="clock"+(m>=30?" late":"");
+    clock.innerHTML=msg?esc(msg):("<b>19:"+m+"</b> · "+(m>=30?"the house is waiting":"house opens 19:30"));
+  }
+  function setGo(){
+    var c=count(struck);
+    go.disabled=c!==NEED;
+    go.className="go"+(c===NEED?" ready":"");
+    go.textContent=c===NEED?"open the house":"strike three · "+c+" of 3";
+  }
+
+  ITEMS.forEach(function(it,k){
+    var r=document.createElement("button");
+    r.className="row"; r.type="button";
+    var mine=prev.tape&&prev.tape.k===k;
+    var label=mine?('<span class="tape mine" style="--tilt:'+it.tilt+'deg">DO NOT TOUCH — you, '+esc(prev.tape.date)+'</span>')
+      :(it.tape?'<span class="tape" style="--tilt:'+it.tilt+'deg">'+esc(it.tape)+'</span>':'<span class="bare">'+esc(it.bare)+'</span>');
+    r.innerHTML='<span class="ch">CH<b>'+it.ch+'</b></span><span class="brk"><i></i><u></u></span>'+
+      '<span class="mid">'+label+'<span class="trace"></span></span><span class="bar"></span>';
+    r.setAttribute("aria-label","circuit "+it.ch+", "+(mine?"your tape, do not touch":(it.tape||"no label"))+". tap to strike, hold or press T to trace");
+    bay.appendChild(r); it.el=r;
+
+    var holdT=null,doneT=null,sx=0,sy=0,down=false,held=false;
+    function clear(){clearTimeout(holdT);clearTimeout(doneT);holdT=doneT=null;if(!traced[k])r.classList.remove("tracing")}
+    r.addEventListener("pointerdown",function(e){
+      if(phase!=="rig")return;
+      down=true;held=false;sx=e.clientX;sy=e.clientY;
+      holdT=setTimeout(function(){
+        held=true;
+        if(traced[k])return;
+        if(tracesUsed>=TRACES){noTime();return}
+        r.classList.add("tracing");
+        doneT=setTimeout(function(){doTrace(k)},1400);
+      },350);
+    });
+    r.addEventListener("pointermove",function(e){
+      if(down&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)){down=false;clear()}
+    });
+    r.addEventListener("pointerup",function(){
+      if(!down)return; down=false; clear();
+      if(!held)toggle(k);
+    });
+    r.addEventListener("pointercancel",function(){down=false;clear()});
+    r.addEventListener("pointerleave",function(){if(down){down=false;clear()}});
+    r.addEventListener("contextmenu",function(e){e.preventDefault()});
+    r.addEventListener("click",function(e){ if(e.detail===0)toggle(k) }); // keyboard activation
+    r.addEventListener("keydown",function(e){
+      if(phase==="rig"&&(e.key==="t"||e.key==="T")){
+        if(traced[k])return;
+        if(tracesUsed>=TRACES){noTime();return}
+        doTrace(k);
+      }
+    });
+  });
+
+  var noT=null;
+  function noTime(){
+    clock.className="clock no"; clock.textContent="19:30 · no time. the house is waiting.";
+    clearTimeout(noT); noT=setTimeout(function(){setClock()},1600);
+  }
+  function doTrace(k){
+    if(traced[k]||tracesUsed>=TRACES||phase!=="rig")return;
+    traced[k]=true; tracesUsed++;
+    var it=ITEMS[k];
+    it.el.classList.add("traced");
+    it.el.querySelector(".trace").textContent="traced → "+(live[k]?"● ":"○ ")+(live[k]?it.lb:it.nul);
+    setClock();
+  }
+  function toggle(k){
+    if(phase!=="rig")return;
+    if(!struck[k]&&count(struck)>=NEED){
+      go.textContent="three is all it needs"; setTimeout(setGo,1200); return;
+    }
+    struck[k]=!struck[k];
+    ITEMS[k].el.classList.toggle("struck",!!struck[k]);
+    ITEMS[k].el.setAttribute("aria-pressed",struck[k]?"true":"false");
+    setGo();
+  }
+
+  go.addEventListener("click",function(){
+    if(phase!=="rig"||count(struck)!==NEED)return;
+    phase="show"; runShow();
+  });
+
+  function runShow(){
+    $("rig").hidden=true; $("show").hidden=false; window.scrollTo(0,0);
+    var wash=$("wash"),rep=$("report"),level=1,hits=0,blind=0;
+    var order=[];
+    for(var k=0;k<N;k++)if(struck[k])order.push(k);
+    for(k=0;k<N;k++)if(!struck[k])order.push(k);
+    var lines=order.map(function(k){
+      var it=ITEMS[k],d=document.createElement("div"),h="<b>CH "+it.ch+"</b> · ";
+      if(struck[k]){
+        if(!traced[k])blind++;
+        if(live[k]){hits++;d.className="ln hit";d.innerHTML=h+"struck. "+esc(it.fail);d._hit=true}
+        else{d.className="ln safe";d.innerHTML=h+"struck. Nothing happened. It fed "+esc(it.nul)+"."}
+      }else{
+        d.className="ln";
+        d.innerHTML=h+(live[k]?"kept. It fed "+esc(it.lb)+". Nobody will know you were right."
+          :"kept. It fed "+esc(it.nul)+". It will be kept next year too.");
+      }
+      rep.appendChild(d); return d;
+    });
+    store.last={struck:order.slice(0,NEED),hits:hits}; save();
+    var step=reduce?0:1100;
+    setTimeout(function(){wash.style.opacity=level},reduce?0:200);
+    lines.forEach(function(d,n){
+      setTimeout(function(){
+        d.classList.add("in");
+        if(d._hit){level=Math.max(.08,level-.3);wash.style.opacity=level}
+      },(n+1)*step);
+    });
+    setTimeout(function(){
+      var s=$("sum");
+      var a="Three struck. "+(hits===0?"None mattered.":hits===1?"One mattered.":hits===2?"Two mattered.":"All three mattered.");
+      var b=(tracesUsed===0?"You traced none":"You traced "+(tracesUsed===1?"one":"two"))+
+        (blind?" and took "+(blind===1?"one":blind===2?"two":"three")+" on looks.":". You struck nothing blind.")+
+        " So did whoever wrote the tape.";
+      if(blind===0)b=b.replace(" So did whoever wrote the tape."," Whoever wrote the tape didn't have that luxury either.");
+      s.innerHTML=esc(a)+"<em>"+esc(b)+"</em>"; s.classList.add("in");
+      $("showWhere").textContent="22:40 · show report";
+      $("leave").classList.add("in"); $("sheetBtn").classList.add("on");
+      buildSheet(hits,blind);
+    },(lines.length+1)*step+(reduce?0:400));
+
+    var chips=$("chips");
+    ITEMS.forEach(function(it,k){
+      var c=document.createElement("button");c.className="chip";c.type="button";c.textContent=it.ch;
+      c.setAttribute("aria-label","tape circuit "+it.ch);
+      c.addEventListener("click",function(){
+        if(taped)return;
+        store.tape={k:k,date:today()}; taped=true; save();
+        [].forEach.call(chips.children,function(x){x.disabled=true});
+        c.classList.add("sel");
+        $("mytape").innerHTML='<span class="tape mine" style="--tilt:-1.2deg">DO NOT TOUCH — you, '+esc(store.tape.date)+'</span>';
+        $("last").textContent="Taped. There wasn't room for the reason.";
+        buildSheet(hits,blind);
+      });
+      chips.appendChild(c);
+    });
+  }
+
+  function buildSheet(hits,blind){
+    var L=[];
+    function row(a,b){L.push("<dt>"+esc(a)+"</dt><dd>"+esc(b)+"</dd>")}
+    var lv=[];for(var k=0;k<N;k++)if(live[k])lv.push("ch "+ITEMS[k].ch);
+    row("carrying load tonight",lv.join(" · "));
+    row("when that was decided","as this page loaded — years after the tape was written");
+    row("tape ↔ load","uncorrelated here, by construction");
+    row("tape ↔ load, in your building","unmeasured");
+    row("traces offered / used",TRACES+" of "+N+" / "+tracesUsed);
+    row("struck blind",String(blind));
+    row("struck, and it mattered",hits+" of "+NEED);
+    if(prev.last&&prev.last.struck){
+      var again=0;prev.last.struck.forEach(function(k){if(live[k])again++});
+      row("last visit you struck",prev.last.struck.map(function(k){return ITEMS[k].ch}).join(", ")+" — "+prev.last.hits+" mattered");
+      row("the same three, tonight",again+" would matter");
+    }
+    if(prev.tape){
+      var p=ITEMS[prev.tape.k];
+      row("your tape from "+prev.tape.date,"ch "+p.ch+" — tonight it guarded "+(live[prev.tape.k]?p.lb:p.nul)+
+        (struck[prev.tape.k]?" · you struck it anyway":" · you left it alone"));
+    }
+    if(taped){
+      row("tape left tonight","ch "+ITEMS[store.tape.k].ch+" · "+(live[store.tape.k]?"it carries load — tonight":"it feeds nothing — tonight"));
+      row("reason field","none offered · none asked for");
+    }
+    row("visits",String(store.visits));
+    $("sheetBody").innerHTML=L.join("");
+  }
+
+  $("sheetBtn").addEventListener("click",function(){$("sheet").classList.add("on")});
+  $("sheetX").addEventListener("click",function(){$("sheet").classList.remove("on")});
+
+  setClock(); setGo();
+})();
+</script>
+</body>
+</html>
