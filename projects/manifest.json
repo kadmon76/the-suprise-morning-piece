@@ -846,6 +846,13 @@
       "kind": "question",
       "note": "Seven circuits, seven bits of tape, twenty minutes to the half. Dave would know. Dave left in 2011.",
       "path": "projects/2026-12-01-ask-dave/index.html"
+    },
+    {
+      "date": "2026-12-02",
+      "title": "Where the Wolf Lives",
+      "kind": "seed",
+      "note": "Twelve fifths on a tuning bench. Eleven can be perfectly still. Sound on — and mind which ones you skip.",
+      "path": "projects/2026-12-02-where-the-wolf-lives/index.html"
     }
   ]
 }

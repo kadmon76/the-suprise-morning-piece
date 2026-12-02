@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a09">
+<title>Where the Wolf Lives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0a09; --panel:#15130f; --line:#2b251c;
+    --cream:#efe2c6; --dim:#85745a; --warm:#f0b96b; --ice:#8ab3cc; --bad:#e2795a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--cream)}
+  body{
+    min-height:100dvh;font-family:"Cormorant Garamond",Georgia,serif;
+    padding:calc(env(safe-area-inset-top) + 40px) 16px calc(env(safe-area-inset-bottom) + 18px);
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    max-width:440px;margin:0 auto;overflow-x:hidden;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .back{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;z-index:30;
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;color:var(--dim);text-decoration:none}
+
+  .where{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-align:center}
+  .ask{font-size:23px;line-height:1.2;text-align:center;margin:8px 0 2px}
+  .how{font-style:italic;font-size:16px;color:var(--dim);text-align:center}
+
+  .ring{position:relative;width:min(100%,330px);aspect-ratio:1;margin:14px auto 6px}
+  .key{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel);color:var(--dim);padding:0;
+    font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.02em;
+    transition:border-color .25s,color .25s,box-shadow .25s}
+  .key.heard{color:var(--cream);border-color:#4a3f2e}
+  .key.on{color:var(--bg);background:var(--warm);border-color:var(--warm);box-shadow:0 0 18px rgba(240,185,107,.45)}
+  .core{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    border:1px solid var(--line);background:radial-gradient(circle at 50% 45%,#1d1911,#100e0b 70%)}
+  .glow{position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,rgba(240,185,107,.55),rgba(240,185,107,.08) 60%,transparent 72%)}
+  .pair{position:relative;font-size:22px;line-height:1.1}
+  .rate{position:relative;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--dim);margin-top:5px;min-height:14px}
+  .word{position:relative;font-style:italic;font-size:17px;margin-top:2px;min-height:21px}
+  .word.still{color:var(--warm)} .word.uneasy{color:var(--ice)} .word.howl{color:var(--bad)}
+
+  .fader{margin:10px 2px 0}
+  .ends{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;touch-action:pan-y}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+  input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:34px;margin-top:-15px;border-radius:3px;background:var(--cream);border:1px solid #000;box-shadow:0 2px 6px #000}
+  input[type=range]::-moz-range-thumb{width:22px;height:34px;border-radius:3px;background:var(--cream);border:1px solid #000}
+
+  .ledger{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.08em;text-align:center;color:var(--dim);margin:2px 0 12px}
+  .ledger b{font-weight:500;color:var(--cream)}
+  .row{display:flex;gap:8px}
+  .btn{flex:1;min-height:44px;padding:8px 6px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--cream);
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em}
+  .btn:disabled{color:#4d4335}
+  .said{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ice);text-align:center;min-height:30px;margin:8px 0 6px;line-height:1.35}
+  .leave{display:block;width:100%;min-height:48px;border:1px solid var(--dim);border-radius:3px;background:transparent;color:var(--cream);
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic}
+
+  .sheet{position:fixed;inset:0;z-index:40;background:rgba(8,7,6,.97);display:none;overflow-y:auto;
+    padding:calc(env(safe-area-inset-top) + 46px) 22px calc(env(safe-area-inset-bottom) + 26px)}
+  .sheet.on{display:block}
+  .sheet .in{max-width:400px;margin:0 auto}
+  .sheet h2{font-family:"JetBrains Mono",monospace;font-weight:400;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:0 0 16px}
+  .sheet p{font-size:20px;line-height:1.32;margin:0 0 14px}
+  .sheet p.cold{color:var(--ice);font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.55}
+  .sheet .btn{flex:none;width:100%;margin-top:10px}
+  @media (prefers-reduced-motion:reduce){ .key{transition:none} }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← cue sheet</a>
+
+<div class="where">tuning bench · twelve fifths</div>
+<div class="ask">Eleven of these are still.</div>
+<div class="how">touch one to hear it. sound on, if you can.</div>
+
+<div class="ring" id="ring">
+  <div class="core" id="core">
+    <div class="glow" id="glow"></div>
+    <div class="pair" id="pair">—</div>
+    <div class="rate" id="rate"></div>
+    <div class="word" id="word"></div>
+  </div>
+</div>
+
+<div class="fader">
+  <div class="ends"><span>one bears it</span><span>all bear it</span></div>
+  <input type="range" id="share" min="0" max="100" value="0" step="1" aria-label="share it out">
+</div>
+<div class="ledger" id="ledger"></div>
+
+<div class="row">
+  <button class="btn" id="here" disabled>keep it here</button>
+  <button class="btn" id="house">let the house place it</button>
+</div>
+<div class="said" id="said"></div>
+<button class="leave" id="leave">leave it like this</button>
+
+<div class="sheet" id="sheet"><div class="in">
+  <h2>as left</h2>
+  <div id="sheetBody"></div>
+  <button class="btn" id="again">back to the bench</button>
+</div></div>
+
+<script>
+(function(){
+  var NAMES=['C','G','D','A','E','B','F♯','C♯','G♯','E♭','B♭','F'];
+  var PURE=701.955, COMMA=23.46, BASE=98;           // G2
+  var wolf=8, share=0, sel=-1, housed=false, moved=0;
+  var heard=[0,0,0,0,0,0,0,0,0,0,0,0];
+  var wolfHeard=0, slid=false;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(id){return document.getElementById(id)};
+
+  function fifths(){
+    var a=[],i;
+    for(i=0;i<12;i++) a.push(i===wolf ? PURE-COMMA*(1-share*11/12) : PURE-COMMA*share/12);
+    return a;
+  }
+  function pairOf(k){
+    var f=fifths(),c=0,i;
+    for(i=0;i<k;i++) c+=f[i];
+    var r=(((c-700)%1200)+1200)%1200;
+    var f1=BASE*Math.pow(2,r/1200), f2=BASE*Math.pow(2,(r+f[k])/1200);
+    return {f1:f1,f2:f2,beat:Math.abs(3*f1-2*f2)};
+  }
+  function kind(b){return b<0.05?'still':(b<2?'uneasy':'howl')}
+  var WORD={still:'still',uneasy:'uneasy',howl:'howling'};
+
+  // ---- ring
+  var ring=$('ring'), keys=[];
+  NAMES.forEach(function(n,i){
+    var b=document.createElement('button');
+    b.className='key'; b.textContent=n; b.setAttribute('aria-label','fifth on '+n);
+    var a=(i/12)*Math.PI*2-Math.PI/2;
+    b.style.left=(50+43*Math.cos(a))+'%'; b.style.top=(50+43*Math.sin(a))+'%';
+    b.addEventListener('click',function(){touch(i)});
+    ring.appendChild(b); keys.push(b);
+  });
+
+  // ---- sound
+  var ctx=null, master=null, wave=null, voice=null, fadeT=0;
+  function audio(){
+    if(ctx) { if(ctx.state==='suspended') ctx.resume(); return; }
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    try{
+      ctx=new AC();
+      var N=10, re=new Float32Array(N+1), im=new Float32Array(N+1);
+      for(var n=1;n<=N;n++) im[n]=1/Math.pow(n,1.15);
+      wave=ctx.createPeriodicWave(re,im);
+      var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400;
+      master=ctx.createGain(); master.gain.value=0.16;
+      lp.connect(master); master.connect(ctx.destination); master._in=lp;
+    }catch(e){ctx=null}
+  }
+  function hush(){
+    if(!voice||!ctx) { voice=null; return; }
+    var v=voice, t=ctx.currentTime; voice=null;
+    v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0,t,0.09);
+    setTimeout(function(){try{v.a.stop();v.b.stop()}catch(e){}},600);
+  }
+  function sound(p){
+    if(!ctx) return;
+    hush();
+    var t=ctx.currentTime, g=ctx.createGain(), a=ctx.createOscillator(), b=ctx.createOscillator();
+    a.setPeriodicWave(wave); b.setPeriodicWave(wave);
+    a.frequency.value=p.f1; b.frequency.value=p.f2;
+    g.gain.value=0; g.gain.setTargetAtTime(1,t,0.04);
+    a.connect(g); b.connect(g); g.connect(master._in); a.start(); b.start();
+    voice={a:a,b:b,g:g};
+  }
+  function retune(p){
+    if(!voice||!ctx) return;
+    var t=ctx.currentTime;
+    voice.a.frequency.setTargetAtTime(p.f1,t,0.03);
+    voice.b.frequency.setTargetAtTime(p.f2,t,0.03);
+  }
+
+  // ---- state → screen
+  var t0=performance.now();
+  function show(){
+    var s=0,u=0,h=0,i;
+    for(i=0;i<12;i++){var k=kind(pairOf(i).beat); if(k==='still')s++; else if(k==='uneasy')u++; else h++;}
+    $('ledger').innerHTML='still <b>'+s+'</b> · uneasy <b>'+u+'</b> · howling <b>'+h+'</b>';
+    keys.forEach(function(b,i){b.classList.toggle('on',i===sel); b.classList.toggle('heard',heard[i]>0)});
+    $('here').disabled=(sel<0||sel===wolf||share>=0.995);
+    $('house').disabled=(share>=0.995);
+    if(sel<0){$('pair').textContent='—';$('rate').textContent='';$('word').textContent='';$('word').className='word';return;}
+    var p=pairOf(sel),kd=kind(p.beat);
+    $('pair').textContent=NAMES[sel]+' · '+NAMES[(sel+1)%12];
+    $('rate').textContent=p.beat<0.05?'0.0 beats / s':p.beat.toFixed(1)+' beats / s';
+    $('word').textContent=WORD[kd]; $('word').className='word '+kd;
+  }
+  function frame(now){
+    var g=$('glow');
+    if(sel<0){g.style.opacity=0;}
+    else{
+      var b=pairOf(sel).beat;
+      if(reduce||b<0.05) g.style.opacity=0.8;
+      else{
+        var vf=Math.min(b,6);                      // the eye gets a gentler copy than the ear
+        g.style.opacity=(0.55+0.3*Math.cos((now-t0)/1000*vf*Math.PI*2)).toFixed(3);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function touch(i){
+    audio();
+    clearTimeout(fadeT);
+    if(sel===i){sel=-1;hush();show();return;}
+    sel=i; heard[i]++; if(i===wolf&&share<0.995) wolfHeard++;
+    t0=performance.now();
+    sound(pairOf(i));
+    fadeT=setTimeout(function(){sel=-1;hush();show()},14000);
+    if(!housed) $('said').textContent='';
+    show();
+  }
+
+  $('share').addEventListener('input',function(){
+    share=this.value/100; slid=true;
+    if(sel>=0) retune(pairOf(sel));
+    show();
+  });
+  $('here').addEventListener('click',function(){
+    if(sel<0) return;
+    wolf=sel; housed=false; moved++;
+    $('said').textContent='kept on '+NAMES[wolf]+'. you are listening to it.';
+    retune(pairOf(sel)); wolfHeard++; show();
+  });
+  $('house').addEventListener('click',function(){
+    var min=Math.min.apply(null,heard), best=-1, bd=-1, ref=sel>=0?sel:0, i;
+    for(i=0;i<12;i++) if(heard[i]===min){
+      var d=Math.min((i-ref+12)%12,(ref-i+12)%12);
+      if(d>bd){bd=d;best=i}
+    }
+    wolf=best; housed=true; moved++;
+    $('said').textContent='placed on '+NAMES[wolf]+'. you have been there '+times(heard[wolf])+'.';
+    if(sel>=0) retune(pairOf(sel));
+    show();
+  });
+  function times(n){return n===0?'0 times':(n===1?'once':n+' times')}
+
+  $('leave').addEventListener('click',function(){
+    sel=-1; hush(); show();
+    var out=[], total=heard.reduce(function(a,b){return a+b},0), pw=pairOf(wolf), kd=kind(pw.beat);
+    if(share>=0.995){
+      out.push('<p>You left no wolf. You also left nothing still: twelve fifths, each short by the same two cents, each turning over once every two or three seconds.</p>');
+      out.push('<p>This is how nearly every piano you have ever heard is tuned.</p>');
+      out.push('<p class="cold">still 0 · uneasy 12 · howling 0<br>complaints on file: 0</p>');
+    }else if(share<=0.005){
+      out.push('<p>You left eleven fifths perfectly still and one at '+pw.beat.toFixed(1)+' beats a second.</p>');
+      out.push('<p>It lives on '+NAMES[wolf]+'. '+(housed?'The house put it there. You let that stand.':(moved?'You put it there.':'It was there when you arrived, and you left it.'))+'</p>');
+      out.push('<p class="cold">'+NAMES[wolf]+' was listened to '+times(heard[wolf])+', of '+total+'.<br>the wolf was heard, while it was a wolf: '+times(wolfHeard)+'.</p>');
+    }else{
+      var per=(COMMA*share/12), wc=COMMA*(1-share*11/12);
+      out.push('<p>You left it shared at '+Math.round(share*100)+'%. Eleven fifths give up '+per.toFixed(1)+' cents each so that '+NAMES[wolf]+' only has to give up '+wc.toFixed(1)+'.</p>');
+      out.push('<p>'+NAMES[wolf]+' is '+(kd==='howl'?'still howling, more slowly':'no longer howling')+'. Nothing else is still.</p>');
+      out.push('<p class="cold">'+NAMES[wolf]+' was listened to '+times(heard[wolf])+', of '+total+'.'+(housed?'<br>the house chose it.':'')+'</p>');
+    }
+    out.push('<p>For about three centuries it was kept on G♯, because almost nothing was written there.</p><p>Almost nothing was written there because it was kept on G♯.</p>');
+    $('sheetBody').innerHTML=out.join('');
+    $('sheet').classList.add('on'); $('sheet').scrollTop=0;
+  });
+  $('again').addEventListener('click',function(){$('sheet').classList.remove('on')});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(fadeT);sel=-1;hush();show()}});
+
+  window.__wolf={pairOf:pairOf,state:function(){return {wolf:wolf,share:share,sel:sel,heard:heard.slice(),housed:housed}}};
+  show(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
