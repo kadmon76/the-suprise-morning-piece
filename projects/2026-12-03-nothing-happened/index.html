@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9e2d0">
+<title>(Nothing Happened.)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --desk:#e9e2d0; --paper:#f6f1e3; --ink:#1d1a16; --dim:#7b7263; --rule:#cfc6b0;
+    --red:#a3271c; --brass:#a9833a; --brass-hi:#d8b665; --steel:#4a4741;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--desk);color:var(--ink)}
+  body{
+    min-height:100dvh;font-family:"Newsreader",Georgia,serif;
+    padding:calc(env(safe-area-inset-top) + 40px) 14px calc(env(safe-area-inset-bottom) + 28px);
+    max-width:460px;margin:0 auto;overflow-x:hidden;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .back{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;z-index:5;
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.04em;color:var(--dim);text-decoration:none}
+
+  .where{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);text-align:center}
+  .how{font-style:italic;font-size:17px;text-align:center;margin:6px 0 14px;color:#4c463b}
+
+  .card{
+    position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:2px;
+    padding:16px 16px 18px;box-shadow:0 1px 0 #fff inset,0 6px 14px -10px rgba(40,30,10,.45);
+    transition:opacity .28s ease, transform .28s ease;
+  }
+  .card.out{opacity:0;transform:translateY(6px)}
+  .file{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:14px}
+  .act{font-size:19px;line-height:1.25;margin-top:3px}
+  .res{font-size:23px;line-height:1.2;font-weight:500;margin-top:3px;min-height:56px}
+  .res.blank{color:var(--dim);font-style:italic;font-weight:400}
+  .stamp{
+    position:absolute;right:12px;top:38px;transform:rotate(-7deg) scale(1.25);opacity:0;pointer-events:none;
+    border:2px solid var(--red);color:var(--red);border-radius:3px;padding:3px 8px;
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    background:rgba(246,241,227,.85);max-width:60%;text-align:center;
+    transition:opacity .12s ease, transform .16s ease;
+  }
+  .stamp.on{opacity:.9;transform:rotate(-7deg) scale(1)}
+
+  /* the beam */
+  .scale{margin-top:22px}
+  .owed{text-align:center;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .val{text-align:center;font-size:25px;font-style:italic;margin-top:2px;min-height:34px}
+  .beam{position:relative;height:84px;margin:6px 18px 0;touch-action:none;cursor:grab;outline:none}
+  .beam:focus-visible .bar{box-shadow:0 0 0 2px var(--brass)}
+  .bar{position:absolute;left:-10px;right:-10px;top:26px;height:6px;border-radius:1px;
+    background:linear-gradient(#6a665e,#3a3732);}
+  .tick{position:absolute;top:18px;width:1px;height:8px;background:var(--steel);transform:translateX(-.5px)}
+  .tick.big{top:14px;height:12px}
+  .wt{position:absolute;top:20px;width:34px;margin-left:-17px;height:58px;pointer-events:none;transition:left .12s ease}
+  .wt::before{content:"";position:absolute;left:14px;top:0;width:6px;height:18px;border:2px solid var(--steel);border-bottom:0;border-radius:3px 3px 0 0}
+  .wt::after{content:"";position:absolute;left:3px;top:18px;width:28px;height:36px;border-radius:2px 2px 5px 5px;
+    background:linear-gradient(90deg,#8c6b2c,var(--brass-hi) 38%,var(--brass) 62%,#77591f);
+    box-shadow:0 5px 8px -4px rgba(30,20,0,.6)}
+  .ends{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.08em;color:var(--dim);margin:0 6px}
+  button{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    background:var(--ink);color:var(--paper);border:0;border-radius:2px;padding:15px 12px;width:100%;margin-top:16px;
+  }
+  button:active{background:#3a342b}
+  button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+  [hidden]{display:none!important}
+
+  .verdict{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+  .pair{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:5px 0}
+  .pair span:first-child{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);flex:0 0 46%}
+  .pair span:last-child{font-size:19px;font-style:italic;text-align:right}
+  .pair.hot span:last-child{color:var(--red)}
+  .say{font-size:16px;font-style:italic;color:#4c463b;margin-top:6px}
+
+  .sheet{margin-top:22px;font-family:"IBM Plex Mono",monospace;font-size:11px;line-height:1.5;color:#3b362d}
+  .sheet h2{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--dim);margin:0 0 8px;border-bottom:1px solid var(--rule);padding-bottom:6px}
+  .r{padding:6px 0;border-bottom:1px dotted var(--rule)}
+  .r .o{color:var(--ink)}
+  .r .s{display:flex;align-items:center;gap:8px;margin-top:3px}
+  .r .b{height:5px;background:var(--ink);min-width:1px;flex:0 0 auto}
+  .r .t{color:var(--dim);white-space:nowrap}
+  .sum{margin-top:12px}
+  .sum p{margin:0 0 9px}
+  .sum b{font-weight:500;color:var(--ink)}
+  .sum .last{font-family:"Newsreader",serif;font-style:italic;font-size:16px;line-height:1.35;color:var(--ink);margin-top:14px}
+  @media (prefers-reduced-motion:reduce){
+    .card,.wt,.stamp{transition:none}
+  }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← cue sheet</a>
+
+<div class="where" id="where">Traffic list · six files</div>
+<div class="how" id="how">Slide the weight to what each one owes.</div>
+
+<div class="card" id="card">
+  <div class="file"><span id="fno">File 1 of 6</span><span id="fwho">driver</span></div>
+  <div class="lab">The act</div>
+  <div class="act" id="act">Looked down at a phone for two seconds, at fifty.</div>
+  <div class="lab">What came of it</div>
+  <div class="res" id="res"></div>
+  <div class="stamp" id="stamp"></div>
+
+  <div id="weigh">
+    <div class="scale">
+      <div class="owed">Owed</div>
+      <div class="val" id="val">nothing</div>
+      <div class="beam" id="beam" tabindex="0" role="slider" aria-label="What is owed" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-valuetext="nothing">
+        <div class="bar"></div>
+        <div class="wt" id="wt"></div>
+      </div>
+      <div class="ends"><span>nothing</span><span>ten years</span></div>
+    </div>
+    <button id="enter">Enter</button>
+  </div>
+
+  <div class="verdict" id="verdict" hidden>
+    <div class="pair"><span>You asked for</span><span id="vAsk"></span></div>
+    <div class="pair hot"><span>Your tariff for this card</span><span id="vTar"></span></div>
+    <div class="say" id="vSay"></div>
+    <button class="ghost" id="again">Turn another card</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden></div>
+
+<script>
+(function(){
+  "use strict";
+  var T=["nothing","a warning","a fine","licence, six months","licence, two years",
+         "six months inside","two years inside","five years inside","ten years inside"];
+  var CASES=[
+    {k:0,o:"Nothing happened.",s:"nothing happened"},
+    {k:1,o:"Nothing happened. A cyclist shouted something.",s:"a cyclist shouted"},
+    {k:2,o:"Took the mirror off a parked car.",s:"a parked car's mirror"},
+    {k:3,o:"Ran into the back of a van at the lights. Two sore necks.",s:"a van, two sore necks"},
+    {k:4,o:"A woman on the crossing. She walks with a stick now.",s:"a woman, a stick"},
+    {k:5,o:"A man, 61, on the crossing. He did not get up.",s:"a man, 61"}
+  ];
+  var $=function(id){return document.getElementById(id)};
+  var card=$("card"),beam=$("beam"),wt=$("wt"),val=$("val"),res=$("res"),stamp=$("stamp");
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  function rnd(n){
+    try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}
+  }
+  var order=CASES.slice();
+  for(var i=order.length-1;i>0;i--){var j=rnd(i+1),t=order[i];order[i]=order[j];order[j]=t}
+
+  var given={},took={},self=null,step=0,v=0,t0=0,draws=0,busy=false,lastDraw=-1;
+
+  // ticks
+  for(var n=0;n<9;n++){
+    var tk=document.createElement("div");tk.className="tick"+(n%4===0?" big":"");
+    tk.style.left=(n/8*100)+"%";beam.appendChild(tk);
+  }
+  function setV(n){
+    v=Math.max(0,Math.min(8,n));
+    wt.style.left=(v/8*100)+"%";val.textContent=T[v];
+    beam.setAttribute("aria-valuenow",v);beam.setAttribute("aria-valuetext",T[v]);
+  }
+  function fromX(x){
+    var r=beam.getBoundingClientRect();
+    setV(Math.round((x-r.left)/r.width*8));
+  }
+  var drag=false;
+  beam.addEventListener("pointerdown",function(e){
+    if(busy)return;drag=true;try{beam.setPointerCapture(e.pointerId)}catch(_){}
+    fromX(e.clientX);e.preventDefault();
+  });
+  beam.addEventListener("pointermove",function(e){if(drag)fromX(e.clientX)});
+  ["pointerup","pointercancel"].forEach(function(n){beam.addEventListener(n,function(){drag=false})});
+  beam.addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"||e.key==="ArrowUp"){setV(v+1);e.preventDefault()}
+    if(e.key==="ArrowLeft"||e.key==="ArrowDown"){setV(v-1);e.preventDefault()}
+  });
+
+  function swap(fn){
+    if(reduce){fn();busy=false;return}
+    card.classList.add("out");
+    setTimeout(function(){fn();card.classList.remove("out");busy=false},300);
+  }
+  function show(){
+    stamp.classList.remove("on");setV(0);
+    if(step<6){
+      $("fno").textContent="File "+(step+1)+" of 6";$("fwho").textContent="driver";
+      res.className="res";res.textContent=order[step].o;
+    }else{
+      $("where").textContent="Traffic list · one more";
+      $("how").textContent="Yours. Set it before the card is turned.";
+      $("fno").textContent="File 7";$("fwho").textContent="you";
+      res.className="res blank";res.textContent="Not yet drawn.";
+    }
+    t0=performance.now();
+  }
+
+  $("enter").addEventListener("click",function(){
+    if(busy)return;busy=true;
+    stamp.textContent=T[v];stamp.classList.add("on");
+    var wait=reduce?350:620;
+    if(step<6){
+      given[order[step].k]=v;took[order[step].k]=performance.now()-t0;
+      step++;
+      setTimeout(function(){swap(show)},wait);
+    }else{
+      self=v;
+      setTimeout(function(){swap(turn)},wait);
+    }
+  });
+
+  function turn(){
+    var k;do{k=rnd(6)}while(k===lastDraw);
+    lastDraw=k;draws++;
+    stamp.classList.remove("on");
+    $("where").textContent="Traffic list · file 7";
+    $("how").textContent=draws===1?"Card turned.":"Card "+draws+".";
+    res.className="res";res.textContent=CASES[k].o;
+    $("weigh").hidden=true;$("verdict").hidden=false;
+    $("vAsk").textContent=T[self];$("vTar").textContent=T[given[k]];
+    var d=given[k]-self;
+    $("vSay").textContent = d===0 ? "They agree. This card." :
+      d>0 ? "You wrote that one yourself, for a stranger." :
+            "The stranger got off lighter than you asked to.";
+    sheet();
+  }
+  $("again").addEventListener("click",function(){
+    if(busy)return;busy=true;swap(turn);
+  });
+
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function sheet(){
+    var el=$("sheet"),h="<h2>The list, as you entered it</h2>",lo=9,hi=-1,slow=0;
+    for(var k=0;k<6;k++){
+      var g=given[k];if(g<lo)lo=g;if(g>hi)hi=g;if(took[k]>took[slow])slow=k;
+      h+='<div class="r"><div class="o">'+esc(CASES[k].s)+'</div><div class="s"><div class="b" style="width:'+(g/8*58)+'%"></div><div class="t">'+T[g]+'</div></div></div>';
+    }
+    h+='<div class="sum">';
+    h+="<p>The act, six times: <b>identical</b>.</p>";
+    if(lo===hi){
+      h+="<p>You entered <b>"+T[lo]+"</b> for all six.</p>";
+      h+="<p>So the man on the crossing comes to <b>"+T[lo]+"</b>, and so does the mirror. Say that out loud to his family, or to the mirror's.</p>";
+    }else{
+      h+="<p>Lowest you entered: <b>"+T[lo]+"</b>. Highest: <b>"+T[hi]+"</b>.</p>";
+      h+="<p>So two seconds cost <b>"+T[lo]+"</b>. Everything above that was charged to something the driver did not do.</p>";
+    }
+    if(self!==given[0]) h+="<p>Same act, same nothing: a stranger, <b>"+T[given[0]]+"</b>; you, <b>"+T[self]+"</b>.</p>";
+    else h+="<p>Same act, same nothing: a stranger and you, <b>"+T[self]+"</b> each. That was before the card.</p>";
+    h+="<p>Longest you took: <b>"+esc(CASES[slow].s)+"</b>, "+(took[slow]/1000).toFixed(1)+" s.</p>";
+    h+="<p>Cards turned for you: <b>"+draws+"</b>. Tariff applied each time: your own.</p>";
+    h+='<p class="last">This deck has six cards. On the road the first one is very nearly the whole deck, which is the only reason you still do it.</p>';
+    h+="</div>";
+    el.innerHTML=h;el.hidden=false;
+  }
+
+  show();
+})();
+</script>
+</body>
+</html>
