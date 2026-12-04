@@ -860,6 +860,13 @@
       "kind": "question",
       "note": "Six files off the traffic list, one brass weight. Slide it to what each one owes. There is a seventh.",
       "path": "projects/2026-12-03-nothing-happened/index.html"
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Twenty-One, Where You Stand",
+      "kind": "seed",
+      "note": "Frost tonight, twelve beds, one thermometer, a boiler that is very good at its job. Walk your round.",
+      "path": "projects/2026-12-04-twenty-one-where-you-stand/index.html"
     }
   ]
 }
