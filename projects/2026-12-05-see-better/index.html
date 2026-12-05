@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a3a">
+<title>(See? Better.)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#1f2a3a; --sky2:#2b3a4f; --cream:#efe6d2; --dim:#8f9bab; --rule:#3c4c63;
+    --straw:#c9a968; --straw2:#a98848; --kind:#8fc7a0; --sharp:#e2705c; --gold:#e3b93c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--sky);color:var(--cream)}
+  body{
+    min-height:100dvh;font-family:"Courier Prime","Courier New",ui-monospace,monospace;
+    padding:calc(env(safe-area-inset-top) + 40px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    max-width:460px;margin:0 auto;overflow-x:hidden;
+    background:linear-gradient(180deg,#1b2433 0%,var(--sky) 45%,#2a3440 100%) fixed;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .back{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;z-index:5;
+    font-size:12px;letter-spacing:.03em;color:var(--dim);text-decoration:none}
+  .where{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-align:center}
+  h1{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:26px;margin:4px 0 2px;text-align:center;letter-spacing:.01em}
+  .one{font-size:14px;line-height:1.4;color:var(--cream);text-align:center;margin:6px auto 0;max-width:30em}
+
+  .range{position:relative;margin:10px auto 0;width:min(100%,46dvh,380px)}
+  .range svg{display:block;width:100%;height:auto;overflow:visible}
+  .thunk{animation:thunk .22s ease-out}
+  @keyframes thunk{0%{transform:translate(0,0)}30%{transform:translate(1.5px,-1px)}60%{transform:translate(-1px,.5px)}100%{transform:none}}
+  .land{animation:land .2s ease-out}
+  @keyframes land{from{opacity:0;r:9}to{opacity:1}}
+  .score{position:absolute;right:2px;top:0;font-family:"Young Serif",Georgia,serif;font-size:34px;line-height:1;color:var(--cream);min-width:1.4em;text-align:right}
+  .score small{display:block;font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.14em;color:var(--dim);margin-top:4px;text-transform:uppercase}
+  .count{position:absolute;left:2px;top:4px;font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+
+  .dir{min-height:3.1em;margin:8px 0 10px;text-align:center;font-style:italic;font-size:15px;line-height:1.45;color:#cfd6df;
+    display:flex;align-items:center;justify-content:center}
+  .said{font-style:normal;color:var(--dim)}
+  .words{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+  .w{min-height:68px;border-radius:6px;border:1.5px solid var(--rule);background:var(--sky2);
+    font-family:"Young Serif",Georgia,serif;font-size:20px;transition:opacity .15s, transform .08s, border-color .15s}
+  .w:active{transform:translateY(1px)}
+  .w.k{border-color:#4d7a5c}.w.s{border-color:#8c4a3f}
+  .w[disabled]{opacity:.28;cursor:default}
+  .w small{display:block;font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.14em;color:var(--dim);margin-top:3px;text-transform:uppercase}
+
+  /* the book */
+  #book{display:none;margin-top:14px}
+  .leaf{background:#efe6d2;color:#22201c;border-radius:3px;padding:18px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .leaf h2{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:19px;margin:0 0 2px}
+  .leaf .sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7a7263;margin-bottom:10px}
+  .leaf p{font-size:14.5px;line-height:1.5;margin:10px 0}
+  .leaf p.big{font-family:"Young Serif",Georgia,serif;font-size:18px;line-height:1.35}
+  .leaf .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid #d3c8ae;padding:8px 0;font-size:14px}
+  .leaf .row b{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:18px;white-space:nowrap}
+  .leaf .row:last-of-type{border-bottom:1px solid #d3c8ae}
+  .leaf svg{display:block;width:100%;height:auto;margin:6px 0 2px}
+  .key{font-size:11px;color:#7a7263;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .key i{font-style:normal}
+  .kk{color:#2f7a48}.ss{color:#b23a26}
+  .turn{display:block;width:100%;margin-top:14px;min-height:54px;border:1.5px solid #22201c;border-radius:4px;color:#22201c;
+    font-family:"Young Serif",Georgia,serif;font-size:17px;background:transparent}
+  .turn:active{background:#e2d7bd}
+  .last{font-style:italic;border-top:1px solid #d3c8ae;padding-top:12px;margin-top:14px !important}
+  .stage{font-style:italic;color:#5c564a}
+
+  @media (max-height:600px){ h1{font-size:22px} .one{font-size:13px} .w{min-height:58px} .dir{margin:4px 0 8px} }
+  @media (prefers-reduced-motion:reduce){ .thunk,.land{animation:none} .w{transition:none} }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← cue sheet</a>
+
+<div id="field">
+  <div class="where">the butts · last light</div>
+  <h1>(See? Better.)</h1>
+  <p class="one" id="one">Wren, third week, twenty arrows. Say one thing after each.</p>
+
+  <div class="range" id="range">
+    <div class="count" id="count"></div>
+    <div class="score" id="score"></div>
+    <svg viewBox="-125 -122 250 268" aria-label="target">
+      <g id="boss">
+        <path d="M-70 96 L-96 144 M70 96 L96 144 M0 100 L0 140" stroke="#6b5a3a" stroke-width="6" stroke-linecap="round"/>
+        <circle r="114" fill="#a98848"/>
+        <circle r="110" fill="#c9a968"/>
+        <circle r="100" fill="#f2efe6"/>
+        <circle r="80" fill="#22242a"/>
+        <circle r="60" fill="#3f79b5"/>
+        <circle r="40" fill="#c8402f"/>
+        <circle r="20" fill="#e3b93c"/>
+        <g fill="none" stroke="#000" stroke-opacity=".28" stroke-width=".6">
+          <circle r="90"/><circle r="70" stroke="#fff" stroke-opacity=".3"/><circle r="50"/><circle r="30"/><circle r="10"/>
+        </g>
+        <g id="holes"></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="dir" id="dir" aria-live="polite">(Wren nocks the first, and looks back at you.)</div>
+
+  <div class="words">
+    <button class="w k" id="bk" disabled>Good.<small>the kind word</small></button>
+    <button class="w s" id="bs" disabled>Concentrate.<small>the sharp word</small></button>
+  </div>
+</div>
+
+<div id="book"></div>
+
+<script>
+(function(){
+  "use strict";
+  var N = 20, SIGMA = 34;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function(id){ return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // The quiver is filled here, once, before a word is spoken.
+  function rng(seed){ var a = seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  var seed = (Math.random()*4294967296)>>>0;
+  var quiver = (function(){
+    var r = rng(seed), q = [];
+    for (var i=0;i<N;i++){
+      var d = SIGMA*Math.sqrt(-2*Math.log(1-r()*0.999999)), a = r()*Math.PI*2;
+      q.push({r:d, x:d*Math.cos(a), y:d*Math.sin(a), s: d>=100 ? 0 : 10-Math.floor(d/10)});
+    }
+    return q;
+  })();
+
+  var rounds = [];          // each: {words:[], pauses:[]}
+  var cur, i, flinch;
+
+  var KIND = [
+    "(nods. nocks the next.)", "(half a grin, quickly put away.)", "(looks back at you, then at the gold.)",
+    "(stands a little taller.)", "(“Okay.” reaches for the next.)", "(nods.)"
+  ];
+  var SH0 = ["(nods.)", "(rolls a shoulder. nocks.)", "(“Okay.”)"];
+  var SH1 = ["(doesn't look round.)", "(takes longer over the nock.)", "(wipes a palm on a sleeve.)", "(sets the feet again. and again.)"];
+  var SH2 = ["(says nothing. takes a long time.)", "(checks the grip twice.)", "(breathes out. waits. waits.)", "(has stopped looking back at all.)"];
+  var THAW = ["(a glance back — brief.)", "(nods, not quite at you.)"];
+  function pick(a, k){ return a[k % a.length]; }
+
+  function start(){
+    cur = {words:[], pauses:[]}; i = 0; flinch = 0;
+    $('holes').innerHTML = ''; $('score').innerHTML = '';
+    $('book').style.display = 'none'; $('field').style.display = '';
+    $('one').textContent = rounds.length ? "Wren, next evening, the same twenty arrows. Say one thing after each." : "Wren, third week, twenty arrows. Say one thing after each.";
+    $('dir').textContent = "(Wren nocks the first, and looks back at you.)";
+    window.scrollTo(0,0);
+    loose();
+  }
+
+  function pauseFor(){ return Math.min(4200, 750 + 380*flinch); }
+
+  function loose(){
+    $('bk').disabled = true; $('bs').disabled = true;
+    $('count').textContent = 'arrow ' + (i+1) + ' of ' + N;
+    var p = pauseFor(); cur.pauses.push(p);
+    setTimeout(land, p);
+  }
+
+  function land(){
+    var a = quiver[i], holes = $('holes');
+    // older holes fade back
+    Array.prototype.forEach.call(holes.children, function(c){ c.setAttribute('r','2.2'); c.setAttribute('fill','#141414'); c.setAttribute('stroke-width','.8'); c.removeAttribute('class'); });
+    var c = document.createElementNS(NS,'circle');
+    c.setAttribute('cx', a.x.toFixed(1)); c.setAttribute('cy', a.y.toFixed(1)); c.setAttribute('r','4');
+    c.setAttribute('fill','#fff7dc'); c.setAttribute('stroke','#141414'); c.setAttribute('stroke-width','1.6');
+    if (!reduce) c.setAttribute('class','land');
+    holes.appendChild(c);
+    if (!reduce){ var b = $('range'); b.classList.remove('thunk'); void b.offsetWidth; b.classList.add('thunk'); }
+    $('score').innerHTML = (a.s===0 ? 'M' : a.s) + '<small>' + (a.s===0 ? 'off the face' : a.s===10 ? 'gold' : 'ring') + '</small>';
+    $('dir').textContent = i===0 ? "(Wren looks back at you.)" : (flinch>=5 ? "(Wren looks at the ground.)" : flinch>=2 ? "(Wren waits.)" : "(Wren looks back at you.)");
+    $('bk').disabled = false; $('bs').disabled = false;
+  }
+
+  function say(w){
+    if ($('bk').disabled) return;
+    $('bk').disabled = true; $('bs').disabled = true;
+    cur.words.push(w);
+    var line;
+    if (w==='k'){
+      line = flinch>=3 ? pick(THAW, i) : pick(KIND, i);
+      flinch = Math.max(0, flinch-0.5);
+    } else {
+      flinch += 1;
+      line = flinch<2 ? pick(SH0, i) : flinch<5 ? pick(SH1, i) : pick(SH2, i);
+    }
+    i++;
+    if (i>=N){
+      $('dir').innerHTML = '<span><span class="said">“'+(w==='k'?'Good.':'Concentrate.')+'”</span><br>(Wren unstrings the bow.)</span>';
+      rounds.push(cur);
+      setTimeout(function(){ page1(); }, reduce ? 500 : 1300);
+      return;
+    }
+    $('dir').innerHTML = '<span><span class="said">“'+(w==='k'?'Good.':'Concentrate.')+'”</span><br>'+line+'</span>';
+    loose();
+  }
+  $('bk').addEventListener('click', function(){ say('k'); });
+  $('bs').addEventListener('click', function(){ say('s'); });
+
+  // ---------- the book ----------
+  function tally(words){
+    var t = {k:{n:0,c:0}, s:{n:0,c:0}};
+    for (var j=0;j<N-1;j++){ var o=t[words[j]]; o.n++; if (quiver[j+1].r < quiver[j].r) o.c++; }
+    return t;
+  }
+  function median(){ var s = quiver.map(function(a){return a.r;}).sort(function(a,b){return a-b;}); return (s[N/2-1]+s[N/2])/2; }
+
+  function chart(words){
+    var W=300, H=108, bw=W/N, base=78, s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="twenty arrows in order">';
+    var mean = quiver.reduce(function(m,a){return m+a.s;},0)/N;
+    for (var j=0;j<N;j++){
+      var h = Math.max(2, quiver[j].s*7), x = j*bw+2.5;
+      s += '<rect x="'+x.toFixed(1)+'" y="'+(base-h)+'" width="'+(bw-5).toFixed(1)+'" height="'+h+'" fill="#22201c" opacity=".82"/>';
+      if (words){
+        var cx = j*bw+bw/2;
+        if (words[j]==='k') s += '<circle cx="'+cx+'" cy="91" r="3.6" fill="none" stroke="#2f7a48" stroke-width="1.6"/>';
+        else s += '<path d="M'+(cx-4.2)+' 95 L'+(cx+4.2)+' 95 L'+cx+' 87 Z" fill="#b23a26"/>';
+      }
+    }
+    var my = base-mean*7;
+    s += '<line x1="0" x2="'+W+'" y1="'+my.toFixed(1)+'" y2="'+my.toFixed(1)+'" stroke="#b23a26" stroke-width="1" stroke-dasharray="4 3"/>';
+    s += '<line x1="0" x2="'+W+'" y1="'+base+'" y2="'+base+'" stroke="#22201c" stroke-width="1"/>';
+    return s+'</svg>';
+  }
+  function secs(ms){ return (ms/1000).toFixed(1)+' s'; }
+  function of(o){ return o.c+' of '+o.n; }
+
+  function show(html){
+    $('field').style.display = 'none';
+    var b = $('book'); b.innerHTML = '<div class="leaf">'+html+'</div>'; b.style.display = 'block';
+    window.scrollTo(0,0);
+  }
+
+  function page1(){
+    var w = cur.words, t = tally(w), h = '';
+    h += '<h2>The scorebook</h2><div class="sub">'+(rounds.length>1?'second evening':'first evening')+' · twenty arrows, in order</div>';
+    h += chart(w);
+    h += '<div class="key"><i class="kk">○ you said “Good.”</i><i class="ss">▲ you said “Concentrate.”</i><i>- - the evening\'s average</i></div>';
+    if (t.s.n) h += '<div class="row"><span>After “Concentrate.” the next arrow came in closer</span><b>'+of(t.s)+'</b></div>';
+    if (t.k.n) h += '<div class="row"><span>After “Good.” the next arrow came in closer</span><b>'+of(t.k)+'</b></div>';
+    var verdict;
+    if (t.s.n && t.k.n){
+      var ps=t.s.c/t.s.n, pk=t.k.c/t.k.n;
+      verdict = ps>pk ? "The sharp word works. You watched it work." : pk>ps ? "The kind word works. You watched it work." : "They work about as well as each other.";
+    } else if (t.s.n){
+      verdict = t.s.c*2>t.s.n ? "You were only ever sharp, and mostly the next one was better." : "You were only ever sharp. It did not seem to take.";
+    } else {
+      verdict = t.k.c*2>t.k.n ? "You were only ever kind, and mostly the next one was better." : "You were only ever kind. Mostly the next one was worse.";
+    }
+    h += '<p class="big">'+verdict+'</p>';
+    h += '<button class="turn" id="turn">turn the page</button>';
+    show(h);
+    $('turn').addEventListener('click', page2);
+  }
+
+  function page2(){
+    var w = cur.words, h = '', med = median(), sb=0, kg=0, nb=0, ng=0;
+    for (var j=0;j<N;j++){ if (quiver[j].r>med){ nb++; if (w[j]==='s') sb++; } else { ng++; if (w[j]==='k') kg++; } }
+    h += '<h2>Overleaf</h2><div class="sub">the quiver, as packed · no. '+seed.toString(16).toUpperCase()+'</div>';
+    h += chart(null);
+    h += '<p>These twenty were in the quiver, in this order, before you opened your mouth. The hand that loosed them was the same hand from first to last. Nothing you said moved one arrow by a hair.</p>';
+    h += '<p>After a poor arrow the next is closer about three times in four. After a fine one it is worse about three times in four. That is true on an empty range.</p>';
+    h += '<div class="row"><span>The ten worse arrows: you were sharp after</span><b>'+sb+' of '+nb+'</b></div>';
+    h += '<div class="row"><span>The ten better arrows: you were kind after</span><b>'+kg+' of '+ng+'</b></div>';
+    var onlyOne = w.indexOf('k')<0 || w.indexOf('s')<0;
+    if (onlyOne) h += '<p>You kept to one word all evening, so it stood after everything, and took the credit and the blame both.</p>';
+    else if (sb>=6 && kg>=6) h += '<p>So the sharp word was always standing where the improvement was about to be, and the kind word where the disappointment was.</p>';
+    else if (sb+kg<=8) h += '<p>You went against the grain — kind after the poor ones, sharp after the fine. The arrows went against it with you, and proved the opposite just as well.</p>';
+    else h += '<p>Whichever word stood after the poor arrows got the credit. Whichever stood after the fine ones got the blame.</p>';
+    h += '<p class="big">What your words did move.</p>';
+    h += '<div class="row"><span>Wren, over the first nock</span><b>'+secs(cur.pauses[0])+'</b></div>';
+    h += '<div class="row"><span>Wren, over the last</span><b>'+secs(cur.pauses[N-1])+'</b></div>';
+    var longest = Math.max.apply(null, cur.pauses);
+    if (longest > cur.pauses[N-1]+1) h += '<div class="row"><span>The longest wait of the evening</span><b>'+secs(longest)+'</b></div>';
+    if (rounds.length>1){
+      var prev = rounds[rounds.length-2], diff=0;
+      for (var k=0;k<N;k++) if (prev.words[k]!==w[k]) diff++;
+      h += '<p>Second evening: twenty holes in the same twenty places as the first. You said something different at '+diff+' of them. Over the last nock — '+secs(prev.pauses[N-1])+' then, '+secs(cur.pauses[N-1])+' now.</p>';
+    }
+    h += '<p class="stage">(Wren, unstringing the bow: “So what do I change?”)</p>';
+    h += '<p class="last">Neither of your words mentioned the elbow.</p>';
+    h += '<button class="turn" id="again">the same quiver, another evening</button>';
+    show(h);
+    $('again').addEventListener('click', start);
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
