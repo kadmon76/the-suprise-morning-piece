@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160c0c">
+<title>Last Known Position</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --table:#160c0c; --table2:#231212; --red:#c9685a; --dimred:#8a4a42; --cream:#eadfc8;
+    --paper:#e6dfcb; --sea:#dfe6dc; --land:#d3bf8c; --ink:#1d2f4a; --graphite:#4a4640;
+    --magenta:#a8327a; --lcd:#8fe39a; --lcdbg:#0b1410;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--table);color:var(--cream)}
+  body{
+    min-height:100dvh;font-family:"IM Fell English",Georgia,serif;
+    padding:calc(env(safe-area-inset-top) + 34px) 16px calc(env(safe-area-inset-bottom) + 20px);
+    max-width:460px;margin:0 auto;overflow-x:hidden;
+    background:radial-gradient(120% 70% at 50% 0%,#2a1413 0%,var(--table) 70%) fixed;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .back{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:16px;z-index:5;
+    font-family:"Share Tech Mono",ui-monospace,monospace;font-size:12px;color:var(--dimred);text-decoration:none}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  h1{font-weight:400;font-size:22px;margin:0;letter-spacing:.01em;color:var(--cream)}
+  .night{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.12em;color:var(--dimred);text-transform:uppercase;white-space:nowrap}
+  .log{margin:8px 0 0;font-size:17px;line-height:1.3;min-height:1.3em;color:var(--cream)}
+  .log i{font-family:"Share Tech Mono",ui-monospace,monospace;font-style:normal;font-size:16px;color:#fff3dc}
+  .log b{font-family:"Share Tech Mono",ui-monospace,monospace;font-weight:400;font-size:14px;color:var(--red);margin-right:6px}
+  .say{font-style:italic;font-size:14.5px;line-height:1.35;color:#c9a79c;min-height:2.7em;margin:3px 0 6px;display:flex;align-items:center}
+  .say .box{font-style:normal;font-family:"Share Tech Mono",ui-monospace,monospace;font-size:13px;color:var(--lcd)}
+
+  .chartwrap{position:relative;margin:0 auto;width:min(100%,calc((100dvh - 262px) * 14 / 17));min-width:240px}
+  svg#chart{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 8px 26px rgba(0,0,0,.55);background:var(--paper)}
+  svg#chart.live{touch-action:none;cursor:crosshair}
+  svg text{font-family:"IM Fell English",Georgia,serif;-webkit-user-select:none;user-select:none}
+  svg .mono{font-family:"Share Tech Mono",ui-monospace,monospace}
+  .inktrack{stroke-dasharray:1;stroke-dashoffset:1;animation:ink 2.6s ease-in-out forwards}
+  @keyframes ink{to{stroke-dashoffset:0}}
+  .fade{animation:fade .5s ease-out both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  .read{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:12.5px;color:var(--red);text-align:center;min-height:1.5em;margin:7px 0 7px;letter-spacing:.03em}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btns.one{grid-template-columns:1fr}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+  .b{min-height:54px;border-radius:5px;font-size:18px;transition:opacity .15s,transform .08s}
+  .b:active{transform:translateY(1px)}
+  .b.pencil{background:var(--table2);border:1.5px solid var(--dimred);color:var(--cream)}
+  .b.gps{background:var(--lcdbg);border:1.5px solid #1e3a28;color:var(--lcd);font-family:"Share Tech Mono",ui-monospace,monospace;font-size:15px;letter-spacing:.08em;text-transform:uppercase;
+    box-shadow:inset 0 0 18px rgba(143,227,154,.09)}
+  .b.gps.dead{color:#2f4a36;box-shadow:none}
+  .b.gps.down{color:#3d5c45;border-style:dashed;box-shadow:none}
+  .b[disabled]{opacity:.32;cursor:default}
+  .b.gps.dead[disabled]{opacity:1}
+  .lid{display:block;margin:9px auto 0;font-size:13.5px;font-style:italic;color:var(--dimred);text-decoration:underline;text-underline-offset:3px;min-height:24px;padding:2px 8px}
+  .lid[hidden]{display:block;visibility:hidden}
+
+  #dawn{display:none;margin-top:14px}
+  .leaf{background:var(--paper);color:#24211b;border-radius:2px;padding:16px 16px 14px;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+  .leaf h2{font-weight:400;font-size:20px;margin:0 0 2px}
+  .leaf .sub{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7b7361;margin-bottom:8px}
+  .leaf p{font-size:16px;line-height:1.42;margin:9px 0}
+  .leaf p.big{font-size:19.5px;line-height:1.3}
+  .leaf .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid #cfc5ab;padding:7px 0;font-size:15px}
+  .leaf .row span:last-child{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:13px;text-align:right;white-space:nowrap}
+  .leaf .mag{color:var(--magenta)}
+  .turn{display:block;width:100%;min-height:50px;margin-top:10px;border:1.5px solid var(--dimred);border-radius:5px;background:var(--table2);color:var(--cream);font-size:17px}
+  @media (prefers-reduced-motion:reduce){
+    .inktrack{animation:none;stroke-dashoffset:0}
+    .fade{animation:none}
+    .b{transition:none}
+  }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← cue sheet</a>
+<header><h1>Last Known Position</h1><span class="night" id="night">chart table</span></header>
+<div class="log" id="log"></div>
+<div class="say" id="say"></div>
+<div class="chartwrap"><svg id="chart" viewBox="0 0 140 170" role="img" aria-label="a paper chart"></svg></div>
+<div class="read" id="read"></div>
+<div class="btns" id="btns"></div>
+<button class="lid" id="lid" hidden></button>
+<section id="dawn"></section>
+
+<script>
+(function(){
+  'use strict';
+  var W=14,H=17,COAST=15.5,GAP=0.5,HOME=5; // nm; home run speed kn
+  var $=function(id){return document.getElementById(id)};
+  var chart=$('chart'),logEl=$('log'),sayEl=$('say'),readEl=$('read'),btns=$('btns'),lidEl=$('lid'),dawn=$('dawn'),nightEl=$('night');
+  var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  var D2R=Math.PI/180;
+  function vec(brg,d){return{x:Math.sin(brg*D2R)*d,y:Math.cos(brg*D2R)*d}}
+  function add(a,b){return{x:a.x+b.x,y:a.y+b.y}}
+  function sub(a,b){return{x:a.x-b.x,y:a.y-b.y}}
+  function len(a){return Math.sqrt(a.x*a.x+a.y*a.y)}
+  function brgOf(v){var b=Math.atan2(v.x,v.y)/D2R;b=Math.round(b);if(b<0)b+=360;if(b>=360)b-=360;return b}
+  function p3(n){n=String(n);while(n.length<3)n='0'+n;return n}
+  function nm(d){return d.toFixed(1)}
+  function clock(min){min=Math.round(min)+23*60;var h=Math.floor(min/60)%24,m=min%60;return(h<10?'0':'')+h+(m<10?'0':'')+m}
+  function compass(b){return['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(b/45)%8]}
+  function X(x){return(x*10).toFixed(1)} function Y(y){return((H-y)*10).toFixed(1)}
+
+  // ---- the water: fixed for as long as the page is open
+  var waterSeed=(Date.now()^(Math.random()*1e9))>>>0;
+  var wr=rng(waterSeed);
+  var SET=Math.round(wr()<0.5?105+wr()*45:210+wr()*45);
+  var DRIFT=Math.round((0.9+wr()*0.3)*10)/10;
+  var cur=vec(SET,DRIFT); // nm per hour
+
+  var RUNS=[[4,30],[4,45],[4,60],[5,24],[5,30],[5,36],[5,42],[5,48],[6,20],[6,25],[6,30],[6,35],[6,40]];
+  function makeRoute(seed){
+    for(var tries=0;tries<4000;tries++){
+      var r=rng(seed+tries*7919),mx=5+Math.round(r()*8)/2; if(mx>9)mx=9;
+      var start={x:3+r()*8,y:1.4+r()*1.2};start.x=Math.round(start.x*2)/2;start.y=Math.round(start.y*2)/2;
+      var side=r()<0.5?1:-1,legs=[],t=start,dr=start,ok=true;
+      for(var i=0;i<6;i++){
+        var a=25+Math.round(r()*7)*5,h=side>0?a:360-a,run=RUNS[Math.floor(r()*RUNS.length)];
+        var d=run[0]*run[1]/60,v=vec(h,d);
+        t=add(add(t,v),{x:cur.x*run[1]/60,y:cur.y*run[1]/60});dr=add(dr,v);
+        if(t.x<1.6||t.x>12.4||dr.x<1.6||dr.x>12.4||t.y>13.3||dr.y>13.6||t.y<0.8){ok=false;break}
+        legs.push({hdg:h,spd:run[0],min:run[1],dist:d,truth:t});side=-side;
+      }
+      if(!ok)continue;
+      var M={x:mx,y:COAST},dm=len(sub(M,t));
+      if(dm<2.6||dm>4.6||t.y<10.4)continue;
+      if(Math.abs(t.x-mx)>2.6)continue;
+      return{start:start,legs:legs,M:M};
+    }
+    return makeRoute(seed+1);
+  }
+
+  // ---- state
+  var night=0,history=[],S;
+  function newNight(){
+    night++;
+    var route=makeRoute((waterSeed^(night*2654435761))>>>0);
+    S={route:route,i:-1,truth:route.start,ref:route.start,refTime:0,time:0,pin:null,phase:'idle',
+       alive:true,down:false,blind:0,volunteer:false,dieAt:night===1?4:3,recs:[],first:true,
+       chain:[{p:route.start,kind:'fix',t:0}],aim:null,end:null,made:false,over:false,drawn:false};
+    dawn.style.display='none';dawn.innerHTML='';
+    nightEl.textContent=night===1?'chart table':'night '+night;
+    say(night===1?'Mark where you reckon she is, or ask the box.':'Same water.');
+    startLeg(0);
+  }
+  function say(html){sayEl.innerHTML=html||''}
+  function boxSay(t){return '<span class="box">'+t+'</span>'}
+
+  function startLeg(i){
+    S.i=i;var L=S.route.legs[i];S.truth=L.truth;S.time+=L.min;S.pin=null;S.phase='mark';
+    S.rec={i:i,L:L,from:S.ref,mark:null,asked:null,err:null,ebrg:null,time:S.time,alone:false};
+    logEl.innerHTML='<b>'+clock(S.time)+'</b>steered <i>'+p3(L.hdg)+'°</i>, <i>'+L.spd+'</i> knots, <i>'+L.min+'</i> minutes.';
+    if(S.alive&&i>=S.dieAt){S.alive=false;S.died=i;say('The box shows three dashes.')}
+    else if(!S.alive){say('Three dashes.')}
+    else if(!S.first){say('')}
+    S.rec.alone=!S.alive;
+    if(S.alive&&S.blind>=2)S.volunteer=true;
+    render();
+    if(S.alive&&S.volunteer&&!S.down){
+      S.phase='wait';render();
+      setTimeout(function(){if(S.phase==='wait')fix('volunteer')},reduced?150:650);
+    }
+  }
+  function markIt(){
+    if(S.phase!=='mark'||!S.pin)return;
+    var r=S.rec;r.mark=S.pin;var e=sub(S.truth,S.pin);r.err=len(e);r.ebrg=brgOf(e);
+    S.ref=S.pin;S.refTime=S.time;S.chain.push({p:S.pin,kind:'mark',t:S.time});S.recs.push(r);
+    S.first=false;
+    say(S.alive?(S.down?'Pencilled. The box lies face down.':'Pencilled. The box stays lit, unasked.'):'Pencilled.');
+    next();
+  }
+  function fix(how){
+    var r=S.rec;
+    if(how==='ask'&&S.pin){
+      r.mark=S.pin;var e=sub(S.truth,S.pin);r.err=len(e);r.ebrg=brgOf(e);r.asked='after';
+      say(boxSay('FIX '+clock(S.time)+' · '+nm(r.err)+' nm, '+p3(r.ebrg)+'° from your pencil'));
+    }else if(how==='volunteer'){
+      r.asked='volunteer';say(boxSay('FIX '+clock(S.time))+'&nbsp; It no longer waits to be asked.');
+    }else{
+      r.asked='blind';S.blind++;say(boxSay('FIX '+clock(S.time)));
+    }
+    S.pin=null;S.ref=S.truth;S.refTime=S.time;S.chain.push({p:S.truth,kind:'fix',t:S.time});S.recs.push(r);
+    S.first=false;S.phase='shown';render();
+  }
+  function next(){
+    if(S.i<5)startLeg(S.i+1);
+    else{S.phase='course';S.pin=null;
+      logEl.innerHTML='<b>'+clock(S.time)+'</b>fog on the coast.';
+      say('Lay a course for the mouth.');render();}
+  }
+  function steer(){
+    if(S.phase!=='course'||!S.pin)return;
+    var v=sub(S.pin,S.ref),d=len(v);if(d<0.2)return;
+    var t=d/HOME,E=add(add(S.truth,v),{x:cur.x*t,y:cur.y*t}),M=S.route.M,T=S.truth;
+    S.aim=S.pin;S.homeBrg=brgOf(v);S.homeDist=d;S.homeMin=t*60;
+    var end=E,made=false,wall=false;
+    if(E.y>COAST&&T.y<COAST){
+      var s=(COAST-T.y)/(E.y-T.y),cx=T.x+s*(E.x-T.x);end={x:cx,y:COAST};
+      if(Math.abs(cx-M.x)<=GAP){made=true;end={x:cx,y:COAST+0.25}}else wall=true;
+      S.homeMin*=s;
+    }else if(len(sub(M,E))<=GAP+0.05)made=true;
+    S.end=end;S.made=made;S.wall=wall;S.miss=len(sub(M,end));S.missBrg=brgOf(sub(M,end));
+    S.time+=S.homeMin;S.phase='dawn';S.pin=null;S.over=false;
+    history.push({miss:S.miss,made:made});
+    render();showDawn();
+  }
+
+  // ---- drawing
+  function cross(p,c,s,w){s=s||2.2;return '<path d="M'+(p.x*10-s)+' '+((H-p.y)*10-s)+'l'+2*s+' '+2*s+'m0 '+(-2*s)+'l'+(-2*s)+' '+2*s+'" stroke="'+c+'" stroke-width="'+(w||.7)+'" fill="none" stroke-linecap="round"/>'}
+  function fixDot(p){return '<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="2.3" fill="none" stroke="#2c7a48" stroke-width=".7"/><circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r=".8" fill="#2c7a48"/>'}
+  function rose(c){
+    var o='<g opacity=".5" stroke="#8c3a6c" fill="none" stroke-width=".3">',cx=c.x*10,cy=(H-c.y)*10,r,b;
+    for(r=1;r<=6;r++)o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r*10+'"'+(r%2?' stroke-dasharray=".6 1.6" opacity=".7"':'')+'/>';
+    for(b=0;b<360;b+=10){var big=b%30===0,v1=vec(b,big?57:58.5),v2=vec(b,61.5);
+      o+='<path d="M'+(cx+v1.x).toFixed(1)+' '+(cy-v1.y).toFixed(1)+'L'+(cx+v2.x).toFixed(1)+' '+(cy-v2.y).toFixed(1)+'"'+(big?' stroke-width=".55"':'')+'/>';}
+    o+='</g><g fill="#8c3a6c" opacity=".8" font-size="4.2" text-anchor="middle" class="mono">';
+    for(b=0;b<360;b+=30){var v=vec(b,66.5);o+='<text class="mono" x="'+(cx+v.x).toFixed(1)+'" y="'+(cy-v.y+1.5).toFixed(1)+'">'+p3(b)+'</text>'}
+    for(r=2;r<=6;r+=2)o+='<text class="mono" font-size="3.6" x="'+(cx+1.2)+'" y="'+(cy+r*10-1)+'" text-anchor="start">'+r+'</text>';
+    return o+'</g>';
+  }
+  function base(){
+    var M=S.route.M,o='',g;
+    o+='<rect width="140" height="170" fill="#e6dfcb"/><rect x="0" y="'+Y(COAST)+'" width="140" height="'+(COAST*10)+'" fill="#dde5dc"/>';
+    o+='<rect x="0" y="'+Y(COAST)+'" width="140" height="22" fill="#cfdcd8" opacity=".7"/>';
+    for(g=2;g<W;g+=2)o+='<path d="M'+g*10+' 0V170" stroke="#b9c3b8" stroke-width=".25"/>';
+    for(g=1;g<H;g+=2)o+='<path d="M0 '+g*10+'H140" stroke="#b9c3b8" stroke-width=".25"/>';
+    // land with the mouth
+    var yl=+Y(COAST),xl=(M.x-GAP)*10,xr=(M.x+GAP)*10;
+    o+='<path d="M0 0H'+(xl-3)+'V'+(yl-6)+'L'+xl+' '+yl+'H0Z" fill="#d3bf8c" stroke="#7d6a3c" stroke-width=".5"/>';
+    o+='<path d="M140 0H'+(xr+3)+'V'+(yl-6)+'L'+xr+' '+yl+'H140Z" fill="#d3bf8c" stroke="#7d6a3c" stroke-width=".5"/>';
+    o+='<rect x="'+(xl-3)+'" y="0" width="'+(xr-xl+6)+'" height="'+(yl-6)+'" fill="#dde5dc"/>';
+    o+='<circle cx="'+xl+'" cy="'+yl+'" r="1" fill="#a8327a"/><circle cx="'+xr+'" cy="'+yl+'" r="1" fill="#a8327a"/>';
+    o+='<path d="M'+xl+' '+yl+'l-4 5 2.4 .8z" fill="#a8327a" opacity=".75"/><path d="M'+xr+' '+yl+'l4 5 -2.4 .8z" fill="#a8327a" opacity=".75"/>';
+    var lx=M.x<7?xr+8:xl-8;
+    o+='<text x="'+lx+'" y="'+(yl-6.5)+'" font-size="5.4" font-style="italic" fill="#5c4d28" text-anchor="'+(M.x<7?'start':'end')+'">the Mouth</text>';
+    // scale
+    o+='<g stroke="#5a5548" stroke-width=".5" fill="none"><path d="M6 163h20M6 161.6v2.8M16 162.2v1.6M26 161.6v2.8"/></g><text class="mono" x="28" y="164.3" font-size="3.6" fill="#5a5548">2 nm</text>';
+    return o;
+  }
+  function render(){
+    var o=base(),i,c=S.chain,live=(S.phase==='mark'||S.phase==='course');
+    chart.setAttribute('class',live?'live':'');
+    if(live)o+=rose(S.ref);
+    // pencil chain
+    for(i=1;i<c.length;i++)o+='<path d="M'+X(c[i-1].p.x)+' '+Y(c[i-1].p.y)+'L'+X(c[i].p.x)+' '+Y(c[i].p.y)+'" stroke="#4a4640" stroke-width=".45" stroke-dasharray="1.6 1.4" opacity=".7"/>';
+    for(i=0;i<S.recs.length;i++){var r=S.recs[i];
+      if(r.mark&&r.asked==='after')o+='<path d="M'+X(r.mark.x)+' '+Y(r.mark.y)+'L'+X(r.L.truth.x)+' '+Y(r.L.truth.y)+'" stroke="#4a4640" stroke-width=".8"/>';
+      if(r.mark)o+=cross(r.mark,'#4a4640');
+      if(r.asked)o+=fixDot(r.L.truth);
+    }
+    o+=fixDot(S.route.start)+'<text class="mono" x="'+(S.route.start.x*10+4)+'" y="'+((H-S.route.start.y)*10+5.5)+'" font-size="3.6" fill="#2c7a48">2300</text>';
+    if(S.phase==='dawn')o+=dawnLayer();
+    o+='<g id="pin"></g>';
+    chart.innerHTML=o;drawPin();buttons();
+  }
+  function drawPin(){
+    var g=chart.querySelector('#pin');if(!g)return;
+    if(!S.pin||!(S.phase==='mark'||S.phase==='course')){g.innerHTML='';if(S.phase==='mark'||S.phase==='course')readEl.textContent='';return}
+    var p=S.pin,v=sub(p,S.ref),d=len(v),b=brgOf(v);
+    g.innerHTML='<path d="M'+X(S.ref.x)+' '+Y(S.ref.y)+'L'+X(p.x)+' '+Y(p.y)+'" stroke="#4a4640" stroke-width=".6"/>'+
+      '<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="5.5" fill="none" stroke="#c9685a" stroke-width=".5" opacity=".8"/>'+cross(p,'#26231f',2.6,.8);
+    readEl.textContent=S.phase==='course'
+      ?'steer '+p3(b)+'° · '+nm(d)+' nm · '+Math.round(d/HOME*60)+' min at '+HOME+' kn'
+      :p3(b)+'° · '+nm(d)+' nm from '+(S.chain[S.chain.length-1].kind==='fix'?'the fix':'your last mark');
+  }
+  function arrowHead(p,b,c,s){var a=vec(b+155,s),d=vec(b-155,s);return '<path d="M'+(p.x*10+a.x).toFixed(1)+' '+((H-p.y)*10-a.y).toFixed(1)+'L'+X(p.x)+' '+Y(p.y)+'L'+(p.x*10+d.x).toFixed(1)+' '+((H-p.y)*10-d.y).toFixed(1)+'" stroke="'+c+'" fill="none" stroke-width=".6"/>'}
+  function dawnLayer(){
+    var o='',i,L=S.route.legs,pts=[S.route.start].concat(L.map(function(l){return l.truth})),d='';
+    if(S.over){
+      o+='<g class="fade" opacity=".55">';
+      for(var gx=2;gx<W;gx+=3.4)for(var gy=1.6;gy<COAST-1;gy+=3.1){
+        var a={x:gx+((Math.round(gy)%2)?1.2:0),y:gy},e=add(a,vec(SET,DRIFT*1.3));
+        o+='<path d="M'+X(a.x)+' '+Y(a.y)+'L'+X(e.x)+' '+Y(e.y)+'" stroke="#a8327a" stroke-width=".55"/>'+arrowHead(e,SET,'#a8327a',2.4);
+      }
+      o+='</g>';
+    }
+    // believed course home
+    o+='<path d="M'+X(S.ref.x)+' '+Y(S.ref.y)+'L'+X(S.aim.x)+' '+Y(S.aim.y)+'" stroke="#4a4640" stroke-width=".6" stroke-dasharray="1.6 1.4"/>';
+    for(i=0;i<pts.length;i++)d+=(i?'L':'M')+X(pts[i].x)+' '+Y(pts[i].y);
+    d+='L'+X(S.end.x)+' '+Y(S.end.y);
+    o+='<path pathLength="1" class="'+(S.drawn?'':'inktrack')+'" d="'+d+'" stroke="#1d2f4a" stroke-width="1.1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>';
+    for(i=1;i<pts.length;i++)o+='<circle cx="'+X(pts[i].x)+' " cy="'+Y(pts[i].y)+'" r="1.1" fill="#1d2f4a"/>';
+    o+=S.made?'<circle cx="'+X(S.end.x)+'" cy="'+Y(S.end.y)+'" r="1.6" fill="#1d2f4a"/>':cross(S.end,'#a8327a',3,1.1);
+    S.drawn=true;
+    return o;
+  }
+
+  function buttons(){
+    var h='';btns.className='btns';
+    if(S.phase==='mark'||S.phase==='wait'){
+      var gl=S.alive?(S.down?'face down':'ask the box'):'– – –';
+      h='<button class="b pencil" id="bm"'+(S.pin&&S.phase==='mark'?'':' disabled')+'>Mark it</button>'+
+        '<button class="b gps'+(S.alive?(S.down?' down':''):' dead')+'" id="ba"'+(S.alive&&!S.down&&S.phase==='mark'?'':' disabled')+'>'+gl+'</button>';
+    }else if(S.phase==='shown'){btns.className='btns one';h='<button class="b pencil" id="bn">'+(S.i<5?'Next entry':'On')+'</button>'}
+    else if(S.phase==='course'){btns.className='btns one';h='<button class="b pencil" id="bs"'+(S.pin?'':' disabled')+'>Steer it</button>'}
+    btns.innerHTML=h;
+    var showLid=S.alive&&(S.phase==='mark'||S.phase==='wait')&&(S.volunteer||S.down||S.blind>0);
+    lidEl.hidden=!showLid;lidEl.textContent=S.down?'turn the box back over':'turn the box face down';
+    if(S.phase!=='mark'&&S.phase!=='course')readEl.textContent='';
+    var e;
+    if((e=$('bm')))e.onclick=markIt;
+    if((e=$('ba')))e.onclick=function(){if(S.phase==='mark'&&S.alive&&!S.down)fix('ask')};
+    if((e=$('bn')))e.onclick=function(){if(S.phase==='shown'){say('');next()}};
+    if((e=$('bs')))e.onclick=steer;
+  }
+  lidEl.onclick=function(){
+    if(!S.alive||!(S.phase==='mark'||S.phase==='wait'))return;
+    S.down=!S.down;if(S.down&&S.phase==='wait')S.phase='mark';
+    say(S.down?'The box lies face down.':'');
+    render();
+    if(!S.down&&S.volunteer){S.phase='wait';render();setTimeout(function(){if(S.phase==='wait')fix('volunteer')},reduced?150:650)}
+  };
+
+  // ---- pencil
+  function toNm(ev){var r=chart.getBoundingClientRect();
+    var x=(ev.clientX-r.left)/r.width*W,y=H-(ev.clientY-r.top)/r.height*H;
+    return{x:Math.max(.2,Math.min(W-.2,x)),y:Math.max(.2,Math.min(H-.2,y))}}
+  var dragging=false;
+  chart.addEventListener('pointerdown',function(ev){
+    if(!(S.phase==='mark'||S.phase==='course'))return;
+    dragging=true;try{chart.setPointerCapture(ev.pointerId)}catch(e){}
+    var had=!!S.pin;S.pin=toNm(ev);drawPin();if(!had)buttons();ev.preventDefault();
+  });
+  chart.addEventListener('pointermove',function(ev){
+    if(!dragging||!(S.phase==='mark'||S.phase==='course'))return;S.pin=toNm(ev);drawPin();
+  });
+  function up(){dragging=false}
+  chart.addEventListener('pointerup',up);chart.addEventListener('pointercancel',up);
+
+  // ---- dawn
+  function row(a,b){return '<div class="row"><span>'+a+'</span><span>'+b+'</span></div>'}
+  function showDawn(){
+    var R=S.recs,i,asked=0,after=0,blind=0,vol=0,alone=[],lit=0;
+    for(i=0;i<R.length;i++){var r=R[i];
+      if(r.alone)alone.push(r);else lit++;
+      if(r.asked){asked++;if(r.asked==='after')after++;else if(r.asked==='volunteer')vol++;else blind++}}
+    logEl.innerHTML='<b>'+clock(S.time)+'</b>'+(S.made?'the mouth opens where you said it would.':(S.wall?'breakers where the mouth should be.':'grey water, and no mouth.'));
+    say(S.made?'':'The light is '+nm(S.miss)+' nm to the '+compass(S.missBrg)+'.');
+    var h='<div class="leaf" id="front"><h2>The night, as it went</h2><div class="sub">ink: where she was · pencil: where you had her</div>';
+    h+='<p class="big">'+(S.made?'You came in between the lights.':'You fetched up '+nm(S.miss)+' miles from the mouth.')+'</p>';
+    h+=row('The box was lit for',lit+' of 6 entries');
+    h+=row('It gave a fix on',asked+' of '+lit);
+    h+=row('Your pencil was down first on',after+' of '+asked);
+    for(i=0;i<alone.length;i++)h+=row('Alone, '+clock(alone[i].time)+': your mark was out by',nm(alone[i].err)+' nm');
+    h+=row('The box was wrong',(asked?'0 of '+asked:'never'));
+    if(history.length>1){var p=history[history.length-2];h+=row('Last night you were out by',nm(p.miss)+' nm')}
+    h+='<button class="turn" id="over">turn the chart over</button></div>';
+    dawn.innerHTML=h;dawn.style.display='block';
+    $('over').onclick=function(){S.over=true;render();overleaf(asked,after,blind,vol,alone)};
+  }
+  function overleaf(asked,after,blind,vol,alone){
+    var R=S.recs,i,gaps=[],own=[];
+    for(i=0;i<R.length;i++){if(R[i].asked==='after')gaps.push(R[i]);else if(R[i].mark&&!R[i].alone)own.push(R[i])}
+    var h='<div class="leaf fade"><h2>Not in the log</h2><div class="sub mag">magenta: the water itself</div>';
+    h+='<p class="big">All night the sea was setting <span class="mag">'+p3(SET)+'°</span> at <span class="mag">'+nm(DRIFT)+' knots</span>. Nobody steered that.</p>';
+    h+='<p>Every fix the box gave had it in. The box has no button for it.</p>';
+    if(gaps.length){
+      h+='<p>It shows only as the gap between a guess and a fix:</p>';
+      for(i=0;i<gaps.length;i++)h+=row(clock(gaps[i].time)+', after '+gaps[i].L.min+' min',nm(gaps[i].err)+' nm, '+p3(gaps[i].ebrg)+'°');
+      h+='<p>'+(gaps.length>1?'Those are the lines you drew.':'One line. One line has no direction you can trust.')+'</p>';
+    }else if(asked){
+      h+='<p>It shows only as the gap between a guess and a fix. There were no guesses on the chart.</p>';
+    }else{
+      h+='<p>It shows only as the gap between a guess and a fix. You never asked for a fix.</p>';
+    }
+    if(vol)h+='<p>After two fixes taken with a clean chart, the box stopped waiting to be asked ('+vol+' of them came unrequested).</p>';
+    h+=row('Your course home',p3(S.homeBrg)+'°, '+nm(S.homeDist)+' nm');
+    var tv=sub(S.route.M,S.truth),tt=len(tv)/HOME,need=sub(tv,{x:cur.x*tt,y:cur.y*tt});
+    // one refinement of the time
+    tt=len(need)/HOME;need=sub(tv,{x:cur.x*tt,y:cur.y*tt});
+    h+=row('The course that makes the mouth',p3(brgOf(need))+'°, '+nm(len(need))+' nm');
+    h+=row('The water, this page',waterSeed.toString(36));
+    h+='<button class="turn" id="again">same water, another night</button></div>';
+    var d=document.createElement('div');d.style.marginTop='12px';d.innerHTML=h;
+    var o=$('over');if(o)o.remove();dawn.appendChild(d);
+    $('again').onclick=function(){window.scrollTo(0,0);newNight()};
+    try{d.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'})}catch(e){}
+  }
+
+  window.__lkp={state:function(){return S},water:function(){return{set:SET,drift:DRIFT}}};
+  newNight();
+})();
+</script>
+</body>
+</html>

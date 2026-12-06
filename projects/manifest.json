@@ -874,6 +874,13 @@
       "kind": "question",
       "note": "An apprentice, a quiver of twenty, and two words you can say. You'll find out which one works.",
       "path": "projects/2026-12-05-see-better/index.html"
+    },
+    {
+      "date": "2026-12-06",
+      "title": "Last Known Position",
+      "kind": "seed",
+      "note": "A night passage, a paper chart, a pencil, and a box that always knows where you are. Mark it, or ask.",
+      "path": "projects/2026-12-06-last-known-position/index.html"
     }
   ]
 }
