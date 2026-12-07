@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e6dbbf">
+<title>(On Average.)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,600;1,400&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#e6dbbf; --paper2:#efe6cf; --ink:#2b2318; --dim:#7b6f58; --rule:#c9bb97;
+    --gold:#c58f14; --gold2:#e9c867; --fail:#8d8371; --barn:#8a2c20; --blue:#2f4a6b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--paper);color:var(--ink)}
+  body{
+    min-height:100dvh;font-family:"Zilla Slab",Georgia,serif;
+    padding:calc(env(safe-area-inset-top) + 38px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    max-width:460px;margin:0 auto;overflow-x:hidden;
+    background:
+      repeating-linear-gradient(180deg,transparent 0 27px,rgba(120,100,60,.07) 27px 28px),
+      linear-gradient(180deg,#ece2c8,var(--paper) 40%,#ddd0ae);
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .back{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;z-index:5;
+    font-size:13px;color:var(--dim);text-decoration:none}
+  .where{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-align:center}
+  h1{font-weight:600;font-size:25px;margin:2px 0 0;text-align:center}
+  .one{font-size:15.5px;line-height:1.35;text-align:center;margin:4px auto 0;font-style:italic}
+
+  .notice{margin:10px 0 0;border:1.5px solid var(--ink);padding:8px 10px 9px;font-size:13.5px;line-height:1.38;background:var(--paper2);position:relative}
+  .notice b{font-weight:600}
+  .notice:before{content:"";position:absolute;left:50%;top:-5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+
+  .notice.short{text-align:center}
+  .notice.short .rest{display:none}
+  .yr{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+  .plot{border-top:1px solid var(--rule);padding:7px 0 6px}
+  .plot .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:5px}
+  .plot .lab b{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+  .plot.barn .lab b{color:var(--barn)}
+  .plot .lab span{font-family:"Kalam",cursive;font-size:15px}
+  .fields{display:flex;gap:4px}
+  .f{flex:1 1 0;max-width:38px;aspect-ratio:1;border:1.5px solid var(--ink);background:var(--paper2);position:relative;
+     display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;line-height:1;transition:background-color .35s}
+  .barn .f{border-color:var(--barn)}
+  .f.g{background:var(--gold2)}
+  .f.b{background:repeating-linear-gradient(135deg,#bdb39c 0 3px,#a69c86 3px 6px);color:#463e30}
+  .f.me{outline:2.5px solid var(--blue);outline-offset:1.5px}
+  .f.me:after{content:"you";position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:400;letter-spacing:.08em;color:var(--blue)}
+  .lone{display:flex;gap:8px}
+  .lone .who{flex:1 1 0;display:flex;gap:6px;align-items:center;min-width:0}
+  .lone .f{flex:0 0 30px;width:30px}
+  .lone .n{font-size:12px;line-height:1.15;min-width:0}
+  .lone .n i{display:block;font-family:"Kalam",cursive;font-style:normal;font-size:15px}
+  .pad{height:12px}
+
+  .mine{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--rule);margin-top:4px;padding-top:6px}
+  .mine .big{font-family:"Kalam",cursive;font-weight:700;font-size:34px;line-height:1;color:var(--blue)}
+  .mine .big small{font-family:"Zilla Slab",serif;font-weight:400;font-size:13px;color:var(--ink);margin-left:5px}
+  .mine .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .line{min-height:3.9em;margin:6px 0 4px;font-family:"Kalam",cursive;font-size:16px;line-height:1.3;color:var(--blue)}
+  .line em{font-style:normal;color:var(--dim)}
+  .tally{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);border-top:1px dashed var(--rule);padding-top:5px;margin-bottom:9px}
+  .tally b{font-family:"Kalam",cursive;font-weight:400;font-size:15px;color:var(--ink)}
+
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+  .ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .c{min-height:62px;border:1.5px solid var(--ink);background:var(--paper2);font-weight:600;font-size:17px;line-height:1.15;padding:6px;
+     box-shadow:2px 2px 0 var(--ink);transition:transform .06s,opacity .15s}
+  .c.b{border-color:var(--barn);color:var(--barn);box-shadow:2px 2px 0 var(--barn)}
+  .c:active{transform:translate(2px,2px);box-shadow:none}
+  .c[disabled]{opacity:.4}
+  .c.wide{grid-column:1/3}
+
+  #book{display:none}
+  .leaf{background:var(--paper2);border:1.5px solid var(--ink);padding:16px 14px 14px;margin-top:10px;box-shadow:3px 3px 0 rgba(43,35,24,.25)}
+  .leaf h2{font-weight:600;font-size:20px;margin:0}
+  .leaf .sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 0 8px}
+  .leaf p{font-size:15px;line-height:1.45;margin:10px 0}
+  .leaf p.say{font-size:18px;line-height:1.3;font-weight:600}
+  .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--rule);padding:7px 0;font-size:14.5px;line-height:1.3}
+  .row b{font-family:"Kalam",cursive;font-weight:700;font-size:18px;color:var(--blue);white-space:nowrap}
+  .row.hot b{color:var(--barn)}
+  .hund{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin:10px 0 6px}
+  .hund i{aspect-ratio:1;border:1px solid var(--fail);background:transparent}
+  .hund i.up{background:var(--gold2);border-color:var(--gold)}
+  .hund i.top{background:var(--barn);border-color:var(--barn)}
+  .cap{font-size:12.5px;line-height:1.4;color:var(--dim)}
+  .links{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .lk{min-height:48px;border:1.5px solid var(--ink);font-weight:600;font-size:16px;background:var(--paper);box-shadow:2px 2px 0 var(--ink)}
+  .lk:active{transform:translate(2px,2px);box-shadow:none}
+  @media (max-height:700px){
+    body{padding-top:calc(env(safe-area-inset-top) + 32px)}
+    .where{display:none} h1{font-size:21px;margin:0} .one{font-size:14px;margin-top:1px}
+    .notice{font-size:12.5px;line-height:1.3;padding:6px 9px;margin-top:7px} .yr{margin:8px 0 3px}
+    .plot{padding:5px 0 4px} .f{max-width:30px} .lone .f{flex-basis:26px;width:26px}
+    .mine .big{font-size:29px} .line{font-size:15px;line-height:1.25;min-height:3.75em;margin:4px 0 3px} .tally{margin-bottom:7px} .c{min-height:52px;font-size:16px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← cue sheet</a>
+
+<div id="play">
+  <div class="where">Twelve Acres · the barn door</div>
+  <h1>(On Average.)</h1>
+  <p class="one">Each spring: sow alone, or put in with the barn.</p>
+
+  <div class="notice" id="notice">
+    <span class="rest">Twelve fields, one soil. A good year gives <b>half again</b>; a bad year takes <b>two sacks in five</b>. Even odds, each field, each year.</span>
+    <b>On average a field gains five sacks in the hundred.</b>
+    <span class="rest">The barn sows together and pays every sack back in proportion. Leave when you like, with all that is yours.</span>
+  </div>
+
+  <div class="yr"><span id="yr">Spring · year 1 of 24</span><span id="alm"></span></div>
+
+  <div class="plot barn">
+    <div class="lab"><b>The barn</b><span id="barnEach"></span></div>
+    <div class="fields" id="barnF"></div>
+    <div class="pad" id="barnPad"></div>
+  </div>
+  <div class="plot">
+    <div class="lab"><b>Alone</b><span id="alonePaid"></span></div>
+    <div class="lone" id="loneF"></div>
+    <div class="pad" id="lonePad"></div>
+  </div>
+
+  <div class="mine">
+    <div class="big"><span id="sacks">100</span><small>sacks, yours</small></div>
+    <div class="tag" id="tag">not yet sown</div>
+  </div>
+  <div class="line" id="line"><em>Nothing sown yet. A hundred sacks in the cart.</em></div>
+  <div class="tally">
+    <span>carried for others <b id="tO">0</b></span>
+    <span>carried for you <b id="tY">0</b></span>
+  </div>
+
+  <div class="ch" id="ch">
+    <button class="c" id="bA">Sow alone</button>
+    <button class="c b" id="bB">Put in with the barn</button>
+  </div>
+</div>
+
+<div id="book"></div>
+
+<script>
+(function(){
+  'use strict';
+  var YEARS=24, NB=8, NL=3, GOOD=1.5, BAD=0.6, START=100;
+  var NAMES=['Aske','Brannoch','Tully'];
+  var $=function(id){return document.getElementById(id)};
+
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+  var seed, coins, choices, last=null, busy=false;
+
+  function writeWeather(s){
+    seed=s; var r=rng(s); coins=[];
+    for(var t=0;t<YEARS;t++){var row=[];for(var i=0;i<1+NB+NL;i++)row.push(r()<0.5?1:0);coins.push(row)}
+  }
+  function fac(t,i){return coins[t][i]?GOOD:BAD}
+
+  // run a list of choices (true = in the barn) over the written weather
+  function run(ch){
+    var w=START,B=START,L=[],co=0,cy=0,F=1,f0=1,inY=0,i,t;
+    for(i=0;i<NL;i++)L.push(START);
+    for(t=0;t<ch.length;t++){
+      var sum=0,tot=NB*B;
+      for(i=1;i<=NB;i++)sum+=fac(t,i)*B;
+      f0=fac(t,0);
+      if(ch[t]){sum+=f0*w;tot+=w;inY++}
+      F=sum/tot;
+      if(ch[t]){var d=(f0-F)*w; if(d>0)co+=d; else cy-=d; w*=F}
+      else w*=f0;
+      B*=F;
+      for(i=0;i<NL;i++)L[i]*=fac(t,1+NB+i);
+    }
+    return {w:w,B:B,L:L,co:co,cy:cy,F:F,f0:f0,inY:inY};
+  }
+  function all(v){var a=[];for(var i=0;i<YEARS;i++)a.push(v);return a}
+
+  function fmt(x){
+    if(x>=10)return Math.round(x).toLocaleString('en-GB');
+    if(x>=0.05)return x.toFixed(1);
+    return 'under 0.1';
+  }
+  function x2(F){return '×'+F.toFixed(2)}
+
+  function sq(cls,mark){return '<div class="f '+cls+'">'+(mark||'')+'</div>'}
+  function mk(t,i){ if(t<0)return ['','']; return coins[t][i]?['g','+']:['b','−'] }
+
+  function draw(){
+    var n=choices.length, s=run(choices), t=n-1, inNow=n?choices[n-1]:null, i, m, h='';
+    for(i=1;i<=NB;i++){m=mk(t,i);h+=sq(m[0],m[1])}
+    if(inNow===true){m=mk(t,0);h+=sq(m[0]+' me',m[1])}
+    $('barnF').innerHTML=h;
+    $('barnPad').style.display=inNow===true?'block':'none';
+    $('barnEach').textContent=(n?x2(s.F)+' · ':'')+fmt(s.B)+' each';
+    h='';
+    for(i=0;i<NL;i++){m=mk(t,1+NB+i);h+='<div class="who">'+sq(m[0],m[1])+'<div class="n">'+NAMES[i]+'<i>'+fmt(s.L[i])+'</i></div></div>'}
+    $('loneF').innerHTML=h;
+    // your own field, when alone, sits under the lone row
+    var lp=$('lonePad');
+    if(inNow===false){m=mk(t,0);lp.style.height='auto';lp.innerHTML='<div class="fields" style="margin-top:8px;margin-bottom:16px">'+sq(m[0]+' me',m[1])+'</div>'}
+    else{lp.innerHTML='';lp.style.height='0'}
+    $('alonePaid').textContent='';
+    $('sacks').textContent=fmt(s.w);
+    $('tag').textContent=inNow===null?'not yet sown':(inNow?'in the barn':'alone');
+    $('tO').textContent=fmt0(s.co); $('tY').textContent=fmt0(s.cy);
+    $('notice').className='notice'+(n?' short':'');
+    $('yr').textContent=n<YEARS?('Spring · year '+(n+1)+' of '+YEARS):'After the last harvest';
+    $('alm').textContent='almanac no. '+seed;
+    if(n){
+      var good=s.f0>1, L=$('line'), prev=run(choices.slice(0,-1)), d=Math.abs((s.f0-s.F)*prev.w);
+      if(inNow){
+        L.innerHTML=(good?'Your field gave half again. ':'Your field failed. ')+'The barn paid '+x2(s.F)+' all round. '+
+          (good?(s.f0>s.F?'You carried '+fmt0(d)+' sacks for the others.':'')
+               :'The others carried '+fmt0(d)+' sacks for you.');
+      }else{
+        L.innerHTML=(good?'Your field gave half again. Every sack of it yours. ':'Your field failed. Two sacks in five, gone. ')+
+          '<em>(The barn paid '+x2(s.F)+'.)</em>';
+      }
+    }
+    if(n>=YEARS){
+      $('ch').innerHTML='<button class="c wide" id="bR">Read the account</button>';
+      $('bR').addEventListener('click',account);
+    }
+    last=s;
+  }
+  function fmt0(x){return Math.round(x).toLocaleString('en-GB')}
+
+  function sow(v){
+    if(busy||choices.length>=YEARS)return;
+    busy=true; choices.push(v); draw();
+    $('bA') && ($('bA').disabled=true); $('bB') && ($('bB').disabled=true);
+    setTimeout(function(){busy=false; if($('bA')){$('bA').disabled=false;$('bB').disabled=false}},320);
+  }
+
+  var lastTime=null;
+
+  function row(a,b,hot){return '<div class="row'+(hot?' hot':'')+'"><span>'+a+'</span><b>'+b+'</b></div>'}
+
+  function account(){
+    var s=last, inY=s.inY, out=YEARS-inY, net=s.cy-s.co, h='';
+    h+='<div class="leaf"><h2>The account</h2><div class="sub">twenty-four harvests · as kept</div>';
+    h+=row('You hold',fmt(s.w)+' sacks');
+    h+=row('Springs in the barn / alone',inY+' / '+out);
+    if(inY){
+      h+=row('You carried for the others',fmt0(s.co));
+      h+=row('The others carried for you',fmt0(s.cy));
+      var z=Math.round(Math.abs(net));
+      h+='<p class="say">'+(z===0?'On the account, the barn gave you nothing and took nothing.':
+        net<0?'On the account, the barn cost you '+fmt0(-net)+' sacks.':'On the account, the barn gave you '+fmt0(net)+' sacks.')+'</p>';
+    }else{
+      h+='<p class="say">You owe nobody, and nobody owes you.</p>';
+    }
+    h+=row('Each barn household',fmt(s.B));
+    for(var i=0;i<NL;i++)h+=row(NAMES[i]+', alone',fmt(s.L[i]));
+    if(lastTime!==null)h+=row('You, the last time through these years',fmt(lastTime));
+    h+='<div class="links"><button class="lk" id="over">overleaf</button></div></div>';
+    $('play').style.display='none'; var b=$('book'); b.innerHTML=h; b.style.display='block';
+    $('over').addEventListener('click',overleaf); window.scrollTo(0,0);
+  }
+
+  function overleaf(){
+    var s=last, A=run(all(false)), B=run(all(true)), g=0, t, i;
+    for(t=0;t<YEARS;t++)g+=coins[t][0];
+    // ten thousand lone fields, same odds, run now
+    var N=10000, r=rng(seed^0x9E3779B9), v=new Float64Array(N), sum=0;
+    for(i=0;i<N;i++){var k=0;for(t=0;t<YEARS;t++)if(r()<0.5)k++; v[i]=START*Math.pow(GOOD,k)*Math.pow(BAD,YEARS-k); sum+=v[i]}
+    var sorted=Array.prototype.slice.call(v).sort(function(a,b){return a-b});
+    var mean=sum/N, med=(sorted[N/2-1]+sorted[N/2])/2, below=0, beat=0, top=0;
+    for(i=0;i<N;i++){if(sorted[i]<START)below++; if(sorted[i]>B.w)beat++; if(i>=N-100)top+=sorted[i]}
+    var promised=START*Math.pow((GOOD+BAD)/2,YEARS);
+
+    var h='<div class="leaf"><h2>Overleaf</h2><div class="sub">almanac no. '+seed+' · written before your first spring</div>';
+    h+='<p>Your field had '+g+' good years in '+YEARS+'. Nothing you chose moved one of them. The same field, the same weather:</p>';
+    h+=row('alone every spring',fmt(A.w)+' sacks');
+    h+=row('in the barn every spring',fmt(B.w)+' sacks',true);
+    h+=row('as you sowed it',fmt(s.w)+' sacks');
+    var netB=B.cy-B.co;
+    h+='<p>In the barn every spring you would have carried '+fmt0(B.co)+' sacks for the others, and they '+fmt0(B.cy)+' for you. '+
+       (Math.round(netB)<0?'By that count it costs you '+fmt0(-netB)+'.':'By that count it gives you '+fmt0(netB)+'.')+'</p>';
+    if(B.w>A.w && Math.round(netB)<=0) h+='<p class="say">And it leaves you '+fmt0(B.w-A.w)+' sacks ahead of your own field. Add it up again.</p>';
+    else if(B.w>A.w) h+='<p class="say">The barn leaves you '+fmt0(B.w-A.w)+' sacks ahead of your own field.</p>';
+    else h+='<p class="say">This time your own field beat the barn by '+fmt0(A.w-B.w)+' sacks. Somebody’s does.</p>';
+    h+=row('Sacks that came into the barn from outside it','0');
+    if(s.inY<YEARS){
+      var withMe=B.B;
+      h+=row('Each barn household, as it went',fmt(s.B));
+      h+=row('…with your field in every spring',fmt(withMe));
+    }
+    h+='</div>';
+
+    h+='<div class="leaf"><h2>Ten thousand lone fields</h2><div class="sub">same odds · twenty-four years · run just now</div>';
+    h+=row('the average field ends with',fmt(mean)+' sacks');
+    h+='<p class="cap">The notice promised '+fmt(promised)+'. The notice was true.</p>';
+    h+=row('half of them end under',fmt(med)+' sacks');
+    h+=row('ended with less than they sowed',fmt0(below));
+    h+=row('beat the barn’s '+fmt(B.w),fmt0(beat));
+    h+=row('share of all the grain held by the best hundred',Math.round(100*top/sum)+'%',true);
+    h+=row('the best one field',fmt(sorted[N-1])+' sacks');
+    h+='<div class="hund">';
+    for(i=0;i<100;i++){var q=sorted[i*100+50]; h+='<i class="'+(i===99?'top':q>=START?'up':'')+'"></i>'}
+    h+='</div><div class="cap">Each square is a hundred fields, poorest first. Filled: ended with at least what it sowed. Red: the best hundred.</div>';
+    h+='<p class="say">On average a field gains five sacks in the hundred. Go and find the average field.</p>';
+    h+='<p class="cap">All twelve fields here are the same soil, and nobody in the barn sows less for being in it.</p>';
+    h+='<div class="links"><button class="lk" id="same">the same twenty-four years again</button><button class="lk" id="other">other weather</button></div></div>';
+    var b=$('book'); b.innerHTML=h; window.scrollTo(0,0);
+    $('same').addEventListener('click',function(){lastTime=last.w;begin(seed)});
+    $('other').addEventListener('click',function(){lastTime=null;begin(newSeed())});
+  }
+
+  function newSeed(){return 1000+Math.floor(Math.random()*9000)}
+
+  function begin(s){
+    writeWeather(s); choices=[]; busy=false;
+    $('book').style.display='none'; $('book').innerHTML=''; $('play').style.display='block';
+    $('ch').innerHTML='<button class="c" id="bA">Sow alone</button><button class="c b" id="bB">Put in with the barn</button>';
+    $('bA').addEventListener('click',function(){sow(false)});
+    $('bB').addEventListener('click',function(){sow(true)});
+    $('line').innerHTML='<em>Nothing sown yet. A hundred sacks in the cart.</em>';
+    draw(); window.scrollTo(0,0);
+  }
+
+  var q=/[?&]almanac=(\d+)/.exec(location.search);
+  begin(q?+q[1]:newSeed());
+})();
+</script>
+</body>
+</html>
